@@ -61,13 +61,70 @@
     // Убираем подпись из правого нижнего угла, сохраняя обязательную атрибуцию OSM.
     map.attributionControl.setPosition("bottomleft");
 
-    // В прототипе используем стандартный OSM tile endpoint.
-    // Для production нужно выбрать источник тайлов с подходящими условиями и SLA.
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
-    }).addTo(map);
+    // Публичный tile.openstreetmap.org может ответить 403 «Access blocked»,
+    // если посчитает нагрузку нарушающей tile usage policy. Поэтому пробуем
+    // несколько растровых источников по очереди: библиотека Leaflet и вид
+    // карты не меняются, подменяется только источник тайлов.
+    const TILE_SOURCES = [
+        {
+            name: "OpenStreetMap Germany (FOSSGIS)",
+            url: "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+        },
+        {
+            name: "OpenStreetMap",
+            url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+        },
+        {
+            name: "Esri World Street Map",
+            url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+            attribution:
+                'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>',
+        },
+    ];
+
+    let tileLayer = null;
+
+    function useTileSource(index) {
+        if (index >= TILE_SOURCES.length) {
+            console.error("Все источники тайлов недоступны. Проверьте интернет-соединение.");
+            return;
+        }
+
+        if (tileLayer) {
+            map.removeLayer(tileLayer);
+        }
+
+        const source = TILE_SOURCES[index];
+        let errorCount = 0;
+        let switched = false;
+
+        tileLayer = L.tileLayer(source.url, {
+            maxZoom: 19,
+            attribution: source.attribution,
+        });
+
+        tileLayer.on("tileerror", () => {
+            if (switched) {
+                return;
+            }
+            errorCount += 1;
+            // Единичная ошибка бывает и у рабочего источника. Если не
+            // загрузилось несколько тайлов подряд — переключаемся дальше.
+            if (errorCount >= 4) {
+                switched = true;
+                console.warn(`Источник тайлов «${source.name}» недоступен, пробую следующий.`);
+                useTileSource(index + 1);
+            }
+        });
+
+        tileLayer.addTo(map);
+    }
+
+    useTileSource(0);
 
     function setStatus(message, state = "") {
         statusElement.textContent = message;
