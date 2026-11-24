@@ -28,10 +28,13 @@ py -3.13 -m venv .venv
 python -m pip install -r ..\requirements.txt
 python manage.py check
 python manage.py test
-python manage.py runserver
+python manage.py migrate
+python manage.py runserver 0.0.0.0:8000
 ```
 
-Затем откройте `http://127.0.0.1:8000/`. Для просмотра JSON откройте `http://127.0.0.1:8000/api/demo/vehicles/` или `http://127.0.0.1:8000/api/positions/`. Перед первым запуском примените миграции: `python manage.py migrate`.
+Затем откройте `http://127.0.0.1:8000/`. Для просмотра JSON откройте `http://127.0.0.1:8000/api/demo/vehicles/` или `http://127.0.0.1:8000/api/positions/`.
+
+Чтобы зайти с другого устройства той же сети, используйте IP компьютера вместо `127.0.0.1`, например `http://10.3.63.238:8000/`. Это работает потому, что сервер запущен с адресом `0.0.0.0`, а `ALLOWED_HOSTS` по умолчанию допускает любой Host. По HTTP геолокация на чужом устройстве не заработает — браузер разрешает её только на `localhost` или по HTTPS. Для публичной ссылки через интернет нужен хостинг или HTTPS-туннель; для туннеля задайте `DJANGO_CSRF_TRUSTED_ORIGINS=https://ваш-домен` до запуска, иначе регистрация и отправка геопозиции будут отклонены. Проще всего запустить файл `start_server.cmd` из папки `applist`.
 
 Если на странице отображается старая заглавная страница вместо карты, возможно, в браузере открыт сервер из другой копии проекта или порт `8000` занят старым `runserver`. Остановите старый сервер сочетанием `Ctrl+C` в его терминале, убедитесь, что текущая папка — `C:\Учёба\Нейропроект\ULTrack\applist`, и запустите проект снова. Для проверки можно временно выбрать свободный порт: `python manage.py runserver 8001`, затем открыть `http://127.0.0.1:8001/`.
 
@@ -41,7 +44,8 @@ python manage.py runserver
 .\.venv\Scripts\python.exe -m pip install -r ..\requirements.txt
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
-.\.venv\Scripts\python.exe manage.py runserver
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
 ```
 
 Не копируйте `venv` между компьютерами: виртуальное окружение содержит абсолютный путь к конкретной установке Python. Создайте новое локально. Инструкции и причины описаны в учебнике.
@@ -50,7 +54,11 @@ python manage.py runserver
 
 ```text
 applist/
-├── app/urls.py                         # подключение main и auth URL
+├── app/
+│   ├── settings.py                     # ALLOWED_HOSTS и CSRF для доступа по ссылке
+│   └── urls.py                         # подключение main и auth URL
+├── start_server.cmd                    # запуск двойным щелчком
+├── start_server.ps1                    # миграции + runserver 0.0.0.0:8000
 ├── main/
 │   ├── urls.py                         # главная страница и API карты
 │   ├── views.py                        # карта, демо-JSON и приём/выдача геопозиции

@@ -174,7 +174,8 @@
         // textContent не позволяет значению маршрута превратиться в HTML/скрипт.
         const badge = document.createElement("span");
         badge.className = "bus-marker-badge";
-        badge.textContent = `№ ${routeNumber}`;
+        // На самой метке показываем только номер маршрута.
+        badge.textContent = String(routeNumber);
 
         // Ширина подстраивается под номер, чтобы длинные значения не обрезались.
         const width = Math.min(260, Math.max(56, badge.textContent.length * 9 + 20));

@@ -10,10 +10,16 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _env_list(name, default=''):
+    """Разбирает список через запятую из переменной окружения."""
+    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,7 +31,15 @@ SECRET_KEY = 'django-insecure-ly^@wii4yey43_1%6!6gzwe^y+mmmkc$!12&6cpj(h5v6g1r-z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# По умолчанию принимаем любой Host, чтобы сайт открывался по LAN-IP/туннелю.
+# Для постоянного публичного сервера задайте явный список через
+# DJANGO_ALLOWED_HOSTS (например, "example.com,www.example.com").
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', '*')
+
+# Для HTTPS-туннеля (ngrok/localtunnel/Reverse Proxy) нужен точный origin,
+# иначе Django отклонит POST-запросы регистрации и трансляции геопозиции.
+# Пример: DJANGO_CSRF_TRUSTED_ORIGINS=https://abcd-1234.ngrok-free.app
+CSRF_TRUSTED_ORIGINS = [origin.rstrip('/') for origin in _env_list('DJANGO_CSRF_TRUSTED_ORIGINS')]
 
 
 # Application definition
