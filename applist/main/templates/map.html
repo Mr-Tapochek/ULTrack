@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <meta name="description" content="Демонстрационная карта маршруток Ульяновска">
     <title>Маршрутки Ульяновска — карта</title>
 
@@ -25,16 +26,20 @@
                     Основа карты — Ульяновск. Значки ниже — вымышленные демонстрационные точки.
                 </p>
             </div>
-            {% if user.is_authenticated %}
-                <p class="greeting">
-                    Привет, <strong>{{ user.username }}</strong>
-                    <span class="role-badge">{{ user.profile.role }}</span>
-                </p>
-                <a href="{% url 'logout' %}" class="logout-link">Выйти</a>
-            {% else %}
-                <p class="muted">Вы не вошли.</p>
-                <a href="{% url 'login' %}">Войти</a>
-            {% endif %}
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <div class="account-summary">
+                        <p class="greeting">Привет, <strong>{{ user.username }}</strong></p>
+                        <span class="role-badge">
+                            {% if user.profile.role == 'driver' %}Водитель{% else %}Пассажир{% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'logout' %}" class="logout-link">Выйти</a>
+                {% else %}
+                    <p class="muted">Вы не вошли.</p>
+                    <a href="{% url 'login' %}" class="login-link">Войти</a>
+                {% endif %}
+            </div>
 
         </header>
 
@@ -42,12 +47,27 @@
             <span class="notice-dot" aria-hidden="true"></span>
             <p>
                 <strong>Демо, не слежение за транспортом.</strong>
-                Здесь нет GPS водителей и нет реальных данных о движении.
+                Значки ниже — вымышленные точки. Настоящая точка появляется, только если
+                кто-то сам включил трансляцию своей геопозиции.
             </p>
         </section>
 
         <section class="map-layout" aria-label="Карта и список точек">
             <aside class="side-panel">
+                <section class="broadcast-panel" aria-label="Трансляция моей геопозиции">
+                    <p class="eyebrow">МОЯ ГЕОПОЗИЦИЯ</p>
+                    <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
+                        Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
+                    </p>
+                    <button id="broadcast-toggle" class="broadcast-button" type="button" aria-pressed="false">
+                        Начать трансляцию
+                    </button>
+                    <p class="broadcast-note">
+                        Координаты отправляются каждые 5 секунд и исчезают с карты через 30 секунд
+                        после остановки. Браузер спросит разрешение на геолокацию.
+                    </p>
+                </section>
+
                 <div class="panel-heading">
                     <div>
                         <p class="eyebrow">СЕЙЧАС НА КАРТЕ</p>
@@ -67,8 +87,8 @@
                 <ul id="vehicle-list" class="vehicle-list" aria-label="Демонстрационные маршрутки"></ul>
 
                 <p class="panel-hint">
-                    В реальной версии этот список будет заполняться ответом сервера с последними
-                    разрешёнными координатами водителей.
+                    Демо-точки приходят с сервера как пример. Реальные точки передают сами
+                    пользователи, пока у них включена трансляция.
                 </p>
             </aside>
 
@@ -76,6 +96,8 @@
                 id="map"
                 class="map-canvas"
                 data-api-url="{% url 'demo_vehicle_locations' %}"
+                data-positions-url="{% url 'position_list' %}"
+                data-send-url="{% url 'position_receive' %}"
                 role="region"
                 aria-label="Интерактивная демонстрационная карта Ульяновска"
             ></div>
@@ -88,6 +110,65 @@
             </a>
         </footer>
     </main>
+
+    <button
+        id="support-button"
+        class="support-button"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="support-dialog"
+        aria-expanded="false"
+    >
+        <span class="support-button-icon" aria-hidden="true">?</span>
+        <span>Поддержка</span>
+    </button>
+
+    <dialog id="support-dialog" class="support-dialog" aria-labelledby="support-title">
+        <div class="support-dialog-header">
+            <div>
+                <p class="eyebrow">ЦЕНТР ПОМОЩИ</p>
+                <h2 id="support-title">Чем помочь?</h2>
+            </div>
+            <button id="support-close" class="support-close" type="button" aria-label="Закрыть окно">&times;</button>
+        </div>
+        <p class="support-intro">Коротко о том, как пользоваться картой:</p>
+        <div class="support-options">
+            <article class="support-option">
+                <span class="support-option-icon" aria-hidden="true">01</span>
+                <div>
+                    <h3>Метки на карте</h3>
+                    <p>Демо-метки — учебные точки. Реальные точки появляются, когда кто-то включил трансляцию своей геопозиции.</p>
+                </div>
+            </article>
+            <article class="support-option">
+                <span class="support-option-icon" aria-hidden="true">02</span>
+                <div>
+                    <h3>Обновить список</h3>
+                    <p>Нажмите «Обновить точки» в панели рядом с картой.</p>
+                </div>
+            </article>
+            <article class="support-option">
+                <span class="support-option-icon" aria-hidden="true">03</span>
+                <div>
+                    <h3>Трансляция геопозиции</h3>
+                    <p>Нажмите «Начать трансляцию» и разрешите доступ к геолокации. Остановить передачу можно в любой момент.</p>
+                </div>
+            </article>
+            <a
+                class="support-option support-option-link"
+                href="https://www.openstreetmap.org/fixthemap"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <span class="support-option-icon" aria-hidden="true">&#8599;</span>
+                <span>
+                    <strong>Ошибка на карте?</strong>
+                    <span>Сообщить об ошибке в OpenStreetMap</span>
+                </span>
+            </a>
+        </div>
+        <p class="support-note">ULTrack — учебный прототип. Реальные координаты передаются только с вашего разрешения и только пока трансляция включена.</p>
+    </dialog>
 
     <script
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
