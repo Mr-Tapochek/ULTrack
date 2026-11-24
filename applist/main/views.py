@@ -23,8 +23,6 @@ MIN_SEND_INTERVAL_SECONDS = 1
 DEMO_VEHICLES = [
     {"id": "demo-1", "route_number": "1", "lat": 54.3142, "lon": 48.4031},
     {"id": "demo-2", "route_number": "2", "lat": 54.3087, "lon": 48.3975},
-    {"id": "demo-3", "route_number": "3", "lat": 54.3210, "lon": 48.4142},
-    {"id": "demo-4", "route_number": "4", "lat": 54.3050, "lon": 48.4250},
 ]
 
 

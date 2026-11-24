@@ -48,7 +48,7 @@ class MapPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
         self.assertEqual(response.json()["mode"], "demo")
-        self.assertEqual(len(response.json()["vehicles"]), 4)
+        self.assertEqual(len(response.json()["vehicles"]), 2)
         self.assertTrue(all(vehicle["is_demo"] for vehicle in response.json()["vehicles"]))
 
     def test_demo_vehicle_endpoint_rejects_post(self):
