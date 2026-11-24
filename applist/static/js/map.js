@@ -176,11 +176,14 @@
         badge.className = "bus-marker-badge";
         badge.textContent = `№ ${routeNumber}`;
 
+        // Ширина подстраивается под номер, чтобы длинные значения не обрезались.
+        const width = Math.min(260, Math.max(56, badge.textContent.length * 9 + 20));
+
         return L.divIcon({
             className: "bus-marker-icon",
             html: badge,
-            iconSize: [56, 36],
-            iconAnchor: [28, 18],
+            iconSize: [width, 36],
+            iconAnchor: [width / 2, 18],
         });
     }
 
@@ -190,11 +193,13 @@
         badge.className = "live-marker-badge";
         badge.textContent = label;
 
+        const width = Math.min(260, Math.max(132, label.length * 8 + 24));
+
         return L.divIcon({
             className: "live-marker-icon",
             html: badge,
-            iconSize: [132, 34],
-            iconAnchor: [66, 17],
+            iconSize: [width, 34],
+            iconAnchor: [width / 2, 17],
         });
     }
 
@@ -241,7 +246,9 @@
         const title = document.createElement("strong");
         const details = document.createElement("p");
 
-        title.textContent = "Ваша геопозиция";
+        title.textContent = position.route_number
+            ? `Ваш маршрут № ${position.route_number}`
+            : "Ваша геопозиция";
         details.textContent = `Обновлено: ${formatTime(position.updated_at)}${formatAccuracy(position.accuracy_m)}`;
         content.append(title, details);
 
@@ -327,18 +334,22 @@
             const id = `live-${position.id}`;
             visibleIds.add(id);
             const latlng = [Number(position.lat), Number(position.lon)];
+            // Общая карта показывает только водителей: у них есть номер маршрута.
+            const icon = position.is_driver && position.route_number
+                ? createRouteIcon(position.route_number)
+                : createLiveIcon(position.label);
             let marker = liveMarkersById.get(id);
 
             if (!marker) {
                 marker = L.marker(latlng, {
-                    icon: createLiveIcon(position.label),
+                    icon,
                     title: position.label,
                     alt: `Точка передатчика: ${position.label}`,
                 }).addTo(map);
                 liveMarkersById.set(id, marker);
             } else {
                 marker.setLatLng(latlng);
-                marker.setIcon(createLiveIcon(position.label));
+                marker.setIcon(icon);
             }
 
             marker.bindPopup(createLivePopup(position));
@@ -381,9 +392,10 @@
             latestVehicles = payload.vehicles.filter(isValidVehicle);
             renderMarkers(latestVehicles);
             renderList();
+            const driverCount = latestPositions.filter((position) => position.is_driver).length;
             setStatus(
-                `Получено ${latestVehicles.length} демонстрационных меток и ` +
-                    `${latestPositions.length} реальных точек пользователей.`,
+                `Получено ${latestVehicles.length} демонстрационных меток. ` +
+                    `Активных точек водителей: ${driverCount}.`,
                 "success",
             );
         } catch (error) {
@@ -425,6 +437,12 @@
             latestPositions = payload.positions.filter(isValidPosition);
             renderLiveMarkers(latestPositions);
             renderList();
+            const driverCount = latestPositions.filter((position) => position.is_driver).length;
+            setStatus(
+                `Получено ${latestVehicles.length} демонстрационных меток. ` +
+                    `Активных точек водителей: ${driverCount}.`,
+                "success",
+            );
         } catch (error) {
             console.error("Не удалось получить точки пользователей:", error);
         } finally {
@@ -521,8 +539,11 @@
 
             const saved = await response.json();
             showOwnPosition(saved);
+            const routeText = saved.route_number
+                ? `Маршрут № ${saved.route_number}: `
+                : "Передаётся: ";
             setBroadcastStatus(
-                `Передаётся: ${Number(saved.lat).toFixed(4)}, ${Number(saved.lon).toFixed(4)}` +
+                `${routeText}${Number(saved.lat).toFixed(4)}, ${Number(saved.lon).toFixed(4)}` +
                     `${formatAccuracy(saved.accuracy_m)} · ${formatTime(saved.updated_at)}`,
                 "success",
             );

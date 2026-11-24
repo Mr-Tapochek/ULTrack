@@ -28,5 +28,30 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Номер маршрута нужен только водителю. Поле скрывается для пассажира,
+        // но сервер всё равно проверяет его значение и не доверяет скрытому полю.
+        (() => {
+            const roleInputs = document.querySelectorAll('input[name="role"]');
+            const routeInput = document.querySelector('#id_route_number');
+            if (!roleInputs.length || !routeInput) {
+                return;
+            }
+
+            const routeRow = routeInput.closest('p') || routeInput.parentElement;
+
+            function updateRouteField() {
+                const isDriver = Array.from(roleInputs).some(
+                    (input) => input.checked && input.value === 'driver'
+                );
+                routeRow.hidden = !isDriver;
+                routeInput.required = isDriver;
+            }
+
+            roleInputs.forEach((input) => input.addEventListener('change', updateRouteField));
+            updateRouteField();
+        })();
+    </script>
 </body>
 </html>

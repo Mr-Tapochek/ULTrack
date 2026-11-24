@@ -31,7 +31,9 @@
                     <div class="account-summary">
                         <p class="greeting">Привет, <strong>{{ user.username }}</strong></p>
                         <span class="role-badge">
-                            {% if user.profile.role == 'driver' %}Водитель{% else %}Пассажир{% endif %}
+                            {% if user.profile.role == 'driver' %}
+                                Водитель{% if user.profile.route_number %} · № {{ user.profile.route_number }}{% endif %}
+                            {% else %}Пассажир{% endif %}
                         </span>
                     </div>
                     <a href="{% url 'logout' %}" class="logout-link">Выйти</a>
@@ -59,6 +61,9 @@
                     <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
                         Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
                     </p>
+                    {% if user.is_authenticated and user.profile.role == 'driver' and user.profile.route_number %}
+                        <p class="broadcast-route">Ваш маршрут: <strong>№ {{ user.profile.route_number }}</strong></p>
+                    {% endif %}
                     <button id="broadcast-toggle" class="broadcast-button" type="button" aria-pressed="false">
                         Начать трансляцию
                     </button>

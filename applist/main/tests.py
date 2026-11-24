@@ -14,6 +14,15 @@ def post_json(client, url, payload):
     return client.post(url, data=json.dumps(payload), content_type="application/json")
 
 
+def make_driver(username, route_number="12А"):
+    user = User.objects.create_user(username=username, password="pass12345")
+    Profile.objects.update_or_create(
+        user=user,
+        defaults={"role": "driver", "route_number": route_number},
+    )
+    return user
+
+
 class MapPageTests(TestCase):
     def test_home_page_renders_map_and_demo_warning(self):
         response = self.client.get("/")
@@ -71,15 +80,28 @@ class PositionReceiveTests(TestCase):
         self.assertAlmostEqual(position.lon, 48.4031)
 
     def test_authenticated_driver_position_is_linked_to_user(self):
-        user = User.objects.create_user(username="driver1", password="pass12345")
-        Profile.objects.update_or_create(user=user, defaults={"role": "driver"})
+        user = make_driver("driver1", "12А")
         self.client.force_login(user)
 
         response = post_json(self.client, "/api/positions/send/", {"lat": 54.32, "lon": 48.41})
 
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["route_number"], "12А")
         position = VehiclePosition.objects.get()
         self.assertEqual(position.user_id, user.id)
+
+    def test_route_number_from_request_is_ignored(self):
+        user = make_driver("driver1", "12А")
+        self.client.force_login(user)
+
+        response = post_json(
+            self.client,
+            "/api/positions/send/",
+            {"lat": 54.32, "lon": 48.41, "route_number": "99"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["route_number"], "12А")
 
     def test_repeated_send_updates_single_row(self):
         post_json(self.client, "/api/positions/send/", {"lat": 54.30, "lon": 48.40})
@@ -143,12 +165,14 @@ class PositionReceiveTests(TestCase):
 
 
 class PositionListTests(TestCase):
-    def test_list_returns_only_fresh_positions(self):
+    def test_list_returns_only_fresh_driver_positions(self):
+        fresh_user = make_driver("driver_fresh", "12")
         fresh = VehiclePosition.objects.create(
-            session_key="fresh-session", lat=54.31, lon=48.40, accuracy=10
+            user=fresh_user, lat=54.31, lon=48.40, accuracy=10
         )
+        stale_user = make_driver("driver_stale", "13")
         stale = VehiclePosition.objects.create(
-            session_key="stale-session", lat=54.20, lon=48.30, accuracy=50
+            user=stale_user, lat=54.20, lon=48.30, accuracy=50
         )
         VehiclePosition.objects.filter(pk=stale.pk).update(
             updated_at=timezone.now() - timedelta(seconds=120)
@@ -162,6 +186,7 @@ class PositionListTests(TestCase):
         self.assertEqual(payload["ttl_seconds"], 30)
         ids = [item["id"] for item in payload["positions"]]
         self.assertEqual(ids, [fresh.id])
+        self.assertEqual(payload["positions"][0]["route_number"], "12")
 
     def test_own_guest_position_is_marked(self):
         post_json(self.client, "/api/positions/send/", {"lat": 54.31, "lon": 48.40})
@@ -172,7 +197,7 @@ class PositionListTests(TestCase):
         self.assertTrue(payload["positions"][0]["is_own"])
         self.assertTrue(payload["positions"][0]["label"].startswith("Гость"))
 
-    def test_other_guest_position_is_not_marked_as_own(self):
+    def test_other_guest_position_is_hidden(self):
         VehiclePosition.objects.create(
             session_key="someone-else", lat=54.31, lon=48.40, accuracy=15
         )
@@ -180,8 +205,29 @@ class PositionListTests(TestCase):
         response = self.client.get("/api/positions/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.json()["positions"]), 1)
-        self.assertFalse(response.json()["positions"][0]["is_own"])
+        self.assertEqual(response.json()["positions"], [])
+
+    def test_other_passenger_position_is_hidden(self):
+        user = User.objects.create_user(username="passenger1", password="pass12345")
+        Profile.objects.update_or_create(user=user, defaults={"role": "passenger"})
+        VehiclePosition.objects.create(user=user, lat=54.31, lon=48.40, accuracy=15)
+
+        payload = self.client.get("/api/positions/").json()
+
+        self.assertEqual(payload["positions"], [])
+
+    def test_other_driver_position_is_visible_with_route_number(self):
+        driver = make_driver("driver1", "12А")
+        VehiclePosition.objects.create(user=driver, lat=54.31, lon=48.40, accuracy=15)
+
+        payload = self.client.get("/api/positions/").json()
+
+        self.assertEqual(len(payload["positions"]), 1)
+        item = payload["positions"][0]
+        self.assertFalse(item["is_own"])
+        self.assertTrue(item["is_driver"])
+        self.assertEqual(item["route_number"], "12А")
+        self.assertEqual(item["label"], "Водитель driver1 · № 12А")
 
     def test_authenticated_position_label_uses_role(self):
         user = User.objects.create_user(username="passenger1", password="pass12345")
@@ -192,6 +238,18 @@ class PositionListTests(TestCase):
         payload = self.client.get("/api/positions/").json()
 
         self.assertEqual(payload["positions"][0]["label"], "Пассажир passenger1")
+        self.assertTrue(payload["positions"][0]["is_own"])
+        self.assertFalse(payload["positions"][0]["is_driver"])
+        self.assertEqual(payload["positions"][0]["route_number"], "")
+
+    def test_own_driver_label_contains_route_number(self):
+        user = make_driver("driver1", "12А")
+        self.client.force_login(user)
+        post_json(self.client, "/api/positions/send/", {"lat": 54.31, "lon": 48.40})
+
+        payload = self.client.get("/api/positions/").json()
+
+        self.assertEqual(payload["positions"][0]["label"], "Водитель driver1 · № 12А")
         self.assertTrue(payload["positions"][0]["is_own"])
 
     def test_list_rejects_post(self):

@@ -58,11 +58,19 @@ def _transmitter_key(request):
     return {"session_key": request.session.session_key}
 
 
+def _profile(position):
+    if not position.user_id:
+        return None
+    return getattr(position.user, "profile", None)
+
+
 def _position_label(position):
+    profile = _profile(position)
     if position.user_id:
-        profile = getattr(position.user, "profile", None)
-        role = "Водитель" if profile and profile.role == "driver" else "Пассажир"
-        return f"{role} {position.user.username}"
+        if profile and profile.role == "driver":
+            route = f" · № {profile.route_number}" if profile.route_number else ""
+            return f"Водитель {position.user.username}{route}"
+        return f"Пассажир {position.user.username}"
     return f"Гость {position.session_key[:4]}"
 
 
@@ -88,8 +96,8 @@ def position_receive(request):
     """Принимает координату от браузера и сохраняет её как последнюю точку.
 
     Браузер присылает JSON: {"lat": 54.31, "lon": 48.40, "accuracy": 15}.
-    Номер маршрута и другие данные от браузера не принимаются: по схеме
-    проекта сервер не доверяет клиенту в этом.
+    Номер маршрута берётся из профиля водителя, а не из запроса: клиенту
+    нельзя доверять данные, которые видят другие пользователи.
     """
     try:
         payload = json.loads(request.body.decode("utf-8") or "{}")
@@ -121,6 +129,9 @@ def position_receive(request):
         defaults={"lat": lat, "lon": lon, "accuracy": accuracy},
     )
 
+    profile = _profile(position)
+    route_number = profile.route_number if profile and profile.role == "driver" else ""
+
     return JsonResponse(
         {
             "status": "ok",
@@ -128,6 +139,7 @@ def position_receive(request):
             "lat": position.lat,
             "lon": position.lon,
             "accuracy_m": position.accuracy,
+            "route_number": route_number,
             "updated_at": position.updated_at.isoformat(),
             "ttl_seconds": POSITION_TTL_SECONDS,
         }
@@ -136,9 +148,13 @@ def position_receive(request):
 
 @require_GET
 def position_list(request):
-    """Отдаёт только свежие точки передатчиков и помечает собственную точку."""
+    """Отдаёт свежие точки: всем видны только водители, своя точка — всегда автору."""
     cutoff = timezone.now() - timedelta(seconds=POSITION_TTL_SECONDS)
-    fresh = VehiclePosition.objects.filter(updated_at__gte=cutoff).order_by("updated_at")
+    fresh = (
+        VehiclePosition.objects.select_related("user", "user__profile")
+        .filter(updated_at__gte=cutoff)
+        .order_by("updated_at")
+    )
 
     session_key = request.session.session_key
     positions = []
@@ -148,6 +164,13 @@ def position_list(request):
         else:
             is_own = bool(session_key) and position.session_key == session_key
 
+        profile = _profile(position)
+        is_driver = bool(profile and profile.role == "driver")
+        # Пассажиров и гостей не показываем другим пользователям на общей карте.
+        # Своя точка остаётся видимой автору, чтобы он видел результат трансляции.
+        if not is_own and not is_driver:
+            continue
+
         positions.append(
             {
                 "id": position.id,
@@ -155,8 +178,10 @@ def position_list(request):
                 "lat": position.lat,
                 "lon": position.lon,
                 "accuracy_m": round(position.accuracy, 1) if position.accuracy is not None else None,
+                "route_number": profile.route_number if is_driver else "",
                 "updated_at": position.updated_at.isoformat(),
                 "is_own": is_own,
+                "is_driver": is_driver,
             }
         )
 
