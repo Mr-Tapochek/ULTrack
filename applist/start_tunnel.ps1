@@ -32,12 +32,32 @@ $server = Start-Process -FilePath $python `
     -ArgumentList "`"$(Join-Path $applistDir 'https_server.py')`"" `
     -WorkingDirectory $applistDir -PassThru -WindowStyle Hidden
 
+if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
+    Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+    throw "Не найден ssh. Установите OpenSSH Client (Windows 10/11: «Дополнительные компоненты»)."
+}
+
 Write-Host "Локальный сервер для туннеля запущен на порту $Port (PID $($server.Id))."
 Write-Host "Ниже появится строка 'Forwarding HTTP traffic from https://...' — это публичная ссылка."
+Write-Host "Если Serveo закроет туннель, скрипт переподключится автоматически; адрес может измениться."
 Write-Host "Для остановки нажмите Ctrl+C (сервер закроется автоматически)."
 
+$sshArgs = @(
+    "-o", "StrictHostKeyChecking=no",
+    "-o", "ServerAliveInterval=10",
+    "-o", "ServerAliveCountMax=6",
+    "-o", "ExitOnForwardFailure=yes",
+    "-R", "80:127.0.0.1:$Port",
+    "serveo.net"
+)
+
 try {
-    & ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=10 -o ServerAliveCountMax=6 -R "80:127.0.0.1:$Port" serveo.net
+    while ($true) {
+        Write-Host ("[{0}] Подключаюсь к serveo.net..." -f (Get-Date -Format "HH:mm:ss"))
+        & ssh @sshArgs
+        Write-Host ("[{0}] Туннель закрылся (код {1}). Повтор через 5 секунд." -f (Get-Date -Format "HH:mm:ss"), $LASTEXITCODE)
+        Start-Sleep -Seconds 5
+    }
 }
 finally {
     if (-not $server.HasExited) {
