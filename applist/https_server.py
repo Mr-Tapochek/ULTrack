@@ -3,6 +3,10 @@
 Обычный manage.py runserver отдаёт только HTTP. Geolocation API браузера
 требует HTTPS (кроме localhost), поэтому этот файл поднимает тот же Django
 через wsgiref + TLS. Сертификат создаёт start_https.ps1.
+
+Переменная ULTRACK_PLAIN_HTTP=1 включает режим без шифрования — он нужен
+только как «начинка» для HTTPS-туннеля (start_tunnel.cmd): туннель сам
+шифрует канал между пользователем и сайтом.
 """
 
 import os
@@ -48,12 +52,14 @@ class SecureWSGIServer(ThreadingMixIn, WSGIServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, *args, ssl_context, **kwargs):
+    def __init__(self, *args, ssl_context=None, **kwargs):
         self.ssl_context = ssl_context
         super().__init__(*args, **kwargs)
 
     def get_request(self):
         request, client_address = self.socket.accept()
+        if self.ssl_context is None:
+            return request, client_address
         try:
             wrapped = self.ssl_context.wrap_socket(request, server_side=True)
         except Exception:
@@ -63,14 +69,20 @@ class SecureWSGIServer(ThreadingMixIn, WSGIServer):
 
 
 def main():
-    if not CERT_FILE.exists() or not KEY_FILE.exists():
-        raise SystemExit("Нет сертификата. Запустите start_https.cmd — он создаст его.")
+    # Обычный HTTP-режим нужен только за HTTPS-туннелем (serveo): туннель сам
+    # шифрует канал между пользователем и сайтом, а Django должен считать
+    # схему https, чтобы не отклонять POST из-за CSRF.
+    plain_http = os.environ.get("ULTRACK_PLAIN_HTTP") == "1"
+
+    context = None
+    if not plain_http:
+        if not CERT_FILE.exists() or not KEY_FILE.exists():
+            raise SystemExit("Нет сертификата. Запустите start_https.cmd — он создаст его.")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(certfile=str(CERT_FILE), keyfile=str(KEY_FILE))
 
     host = os.environ.get("ULTRACK_HOST", "0.0.0.0")
     port = int(os.environ.get("ULTRACK_PORT", "8000"))
-
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.load_cert_chain(certfile=str(CERT_FILE), keyfile=str(KEY_FILE))
 
     application = get_wsgi_application()
     if settings.DEBUG and "django.contrib.staticfiles" in settings.INSTALLED_APPS:
@@ -78,8 +90,11 @@ def main():
 
     server = SecureWSGIServer((host, port), SecureWSGIRequestHandler, ssl_context=context)
     server.set_app(application)
-    print(f"ULTrack HTTPS: https://localhost:{port}/")
-    print("Для других устройств: https://<IP-компьютера>:port/ — примите предупреждение сертификата.")
+    if plain_http:
+        print(f"ULTrack HTTP (для туннеля): http://{host}:{port}/")
+    else:
+        print(f"ULTrack HTTPS: https://localhost:{port}/")
+        print("Для других устройств: https://<IP-компьютера>:port/ — примите предупреждение сертификата.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
