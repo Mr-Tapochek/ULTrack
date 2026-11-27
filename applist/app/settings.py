@@ -29,7 +29,7 @@ def _env_list(name, default=''):
 SECRET_KEY = 'django-insecure-ly^@wii4yey43_1%6!6gzwe^y+mmmkc$!12&6cpj(h5v6g1r-z'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # По умолчанию принимаем любой Host, чтобы сайт открывался по LAN-IP/туннелю.
 # Для постоянного публичного сервера задайте явный список через

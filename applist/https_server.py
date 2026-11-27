@@ -85,7 +85,9 @@ def main():
     port = int(os.environ.get("ULTRACK_PORT", "8000"))
 
     application = get_wsgi_application()
-    if settings.DEBUG and "django.contrib.staticfiles" in settings.INSTALLED_APPS:
+    # Раздаём статику и при DEBUG=False: на встроенном сервере он всё равно
+    # единственный, а без обработчика CSS/JS не загрузятся и карта не появится.
+    if "django.contrib.staticfiles" in settings.INSTALLED_APPS:
         application = StaticFilesHandler(application)
 
     server = SecureWSGIServer((host, port), SecureWSGIRequestHandler, ssl_context=context)
