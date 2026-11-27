@@ -335,7 +335,8 @@
             const id = `live-${position.id}`;
             visibleIds.add(id);
             const latlng = [Number(position.lat), Number(position.lon)];
-            // Общая карта показывает только водителей: у них есть номер маршрута.
+            // Метку с номером маршрута получают только водители. Пассажиры
+            // приходят в ответе водителю и рисуются подписью с именем.
             const icon = position.is_driver && position.route_number
                 ? createRouteIcon(position.route_number)
                 : createLiveIcon(position.label);
@@ -396,7 +397,7 @@
             const driverCount = latestPositions.filter((position) => position.is_driver).length;
             setStatus(
                 `Получено ${latestVehicles.length} демонстрационных меток. ` +
-                    `Активных точек водителей: ${driverCount}.`,
+                    `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
                 "success",
             );
         } catch (error) {
@@ -441,7 +442,7 @@
             const driverCount = latestPositions.filter((position) => position.is_driver).length;
             setStatus(
                 `Получено ${latestVehicles.length} демонстрационных меток. ` +
-                    `Активных точек водителей: ${driverCount}.`,
+                    `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
                 "success",
             );
         } catch (error) {

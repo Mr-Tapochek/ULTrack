@@ -62,6 +62,14 @@ def _profile(position):
     return getattr(position.user, "profile", None)
 
 
+def _viewer_is_driver(request):
+    """Роль смотрящего: только зарегистрированный водитель видит всех пользователей."""
+    if not request.user.is_authenticated:
+        return False
+    profile = getattr(request.user, "profile", None)
+    return bool(profile and profile.role == "driver")
+
+
 def _position_label(position):
     profile = _profile(position)
     if position.user_id:
@@ -146,7 +154,12 @@ def position_receive(request):
 
 @require_GET
 def position_list(request):
-    """Отдаёт свежие точки: всем видны только водители, своя точка — всегда автору."""
+    """Отдаёт свежие точки по роли смотрящего.
+
+    Водитель видит всех зарегистрированных пользователей (водителей и
+    пассажиров). Остальные — только водителей. Своя точка видна автору,
+    а анонимные гости по-прежнему скрыты от всех, кроме себя.
+    """
     cutoff = timezone.now() - timedelta(seconds=POSITION_TTL_SECONDS)
     fresh = (
         VehiclePosition.objects.select_related("user", "user__profile")
@@ -155,6 +168,7 @@ def position_list(request):
     )
 
     session_key = request.session.session_key
+    viewer_is_driver = _viewer_is_driver(request)
     positions = []
     for position in fresh:
         if request.user.is_authenticated:
@@ -164,9 +178,18 @@ def position_list(request):
 
         profile = _profile(position)
         is_driver = bool(profile and profile.role == "driver")
-        # Пассажиров и гостей не показываем другим пользователям на общей карте.
-        # Своя точка остаётся видимой автору, чтобы он видел результат трансляции.
-        if not is_own and not is_driver:
+
+        # Своя точка нужна автору, чтобы видеть результат своей трансляции.
+        if is_own:
+            pass
+        # Водителю видны все пользователи с учётной записью.
+        elif viewer_is_driver and position.user_id:
+            pass
+        # Пассажирам и гостям показываем только водителей.
+        elif is_driver:
+            pass
+        else:
+            # Пассажиры для пассажиров и анонимные гости для всех — скрыты.
             continue
 
         positions.append(

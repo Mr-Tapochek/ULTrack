@@ -23,6 +23,12 @@ def make_driver(username, route_number="12А"):
     return user
 
 
+def make_passenger(username):
+    user = User.objects.create_user(username=username, password="pass12345")
+    Profile.objects.update_or_create(user=user, defaults={"role": "passenger"})
+    return user
+
+
 class MapPageTests(TestCase):
     def test_home_page_renders_map_and_demo_warning(self):
         response = self.client.get("/")
@@ -251,6 +257,59 @@ class PositionListTests(TestCase):
 
         self.assertEqual(payload["positions"][0]["label"], "Водитель driver1 · № 12А")
         self.assertTrue(payload["positions"][0]["is_own"])
+
+    def test_driver_sees_passenger_and_another_driver(self):
+        viewer = make_driver("driver_viewer", "1")
+        passenger = make_passenger("passenger1")
+        other_driver = make_driver("driver_other", "12А")
+        passenger_point = VehiclePosition.objects.create(
+            user=passenger, lat=54.31, lon=48.40, accuracy=15
+        )
+        driver_point = VehiclePosition.objects.create(
+            user=other_driver, lat=54.32, lon=48.41, accuracy=15
+        )
+        self.client.force_login(viewer)
+
+        payload = self.client.get("/api/positions/").json()
+
+        ids = [item["id"] for item in payload["positions"]]
+        self.assertEqual(ids, [passenger_point.id, driver_point.id])
+        passenger_item = next(item for item in payload["positions"] if item["id"] == passenger_point.id)
+        self.assertEqual(passenger_item["label"], "Пассажир passenger1")
+        self.assertFalse(passenger_item["is_driver"])
+        self.assertEqual(passenger_item["route_number"], "")
+        driver_item = next(item for item in payload["positions"] if item["id"] == driver_point.id)
+        self.assertEqual(driver_item["route_number"], "12А")
+        self.assertTrue(driver_item["is_driver"])
+
+    def test_driver_does_not_see_anonymous_guest(self):
+        viewer = make_driver("driver_viewer", "1")
+        VehiclePosition.objects.create(
+            session_key="someone-else", lat=54.31, lon=48.40, accuracy=15
+        )
+        self.client.force_login(viewer)
+
+        payload = self.client.get("/api/positions/").json()
+
+        self.assertEqual(payload["positions"], [])
+
+    def test_passenger_sees_driver_but_not_other_passenger(self):
+        viewer = make_passenger("passenger_viewer")
+        other_passenger = make_passenger("passenger_other")
+        driver = make_driver("driver1", "12А")
+        VehiclePosition.objects.create(
+            user=other_passenger, lat=54.30, lon=48.39, accuracy=15
+        )
+        driver_point = VehiclePosition.objects.create(
+            user=driver, lat=54.31, lon=48.40, accuracy=15
+        )
+        self.client.force_login(viewer)
+
+        payload = self.client.get("/api/positions/").json()
+
+        ids = [item["id"] for item in payload["positions"]]
+        self.assertEqual(ids, [driver_point.id])
+        self.assertEqual(payload["positions"][0]["route_number"], "12А")
 
     def test_list_rejects_post(self):
         response = self.client.post("/api/positions/", data={})
