@@ -41,18 +41,14 @@
         return;
     }
 
-    const demoUrl = mapElement.dataset.apiUrl;
     const positionsUrl = mapElement.dataset.positionsUrl;
     const sendUrl = mapElement.dataset.sendUrl;
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     const csrfToken = csrfMeta ? csrfMeta.content : "";
 
     const ulyanovskCenter = [54.3142, 48.4031];
-    const markersById = new Map();
     const liveMarkersById = new Map();
-    let latestVehicles = [];
     let latestPositions = [];
-    let demoRequestInProgress = false;
     let liveRequestInProgress = false;
 
     const map = L.map(mapElement, {
@@ -135,19 +131,6 @@
         }
     }
 
-    function isValidVehicle(vehicle) {
-        return (
-            vehicle &&
-            typeof vehicle.id === "string" &&
-            Number.isFinite(Number(vehicle.lat)) &&
-            Number.isFinite(Number(vehicle.lon)) &&
-            Number(vehicle.lat) >= -90 &&
-            Number(vehicle.lat) <= 90 &&
-            Number(vehicle.lon) >= -180 &&
-            Number(vehicle.lon) <= 180
-        );
-    }
-
     function isValidPosition(position) {
         return (
             position &&
@@ -218,18 +201,6 @@
     }
 
     // --- Popups ---------------------------------------------------------
-    function createPopup(vehicle) {
-        const content = document.createElement("div");
-        const title = document.createElement("strong");
-        const details = document.createElement("p");
-
-        title.textContent = `Маршрут № ${vehicle.route_number}`;
-        details.textContent = "Учебная точка — не реальная маршрутка.";
-        content.append(title, details);
-
-        return content;
-    }
-
     function createLivePopup(position) {
         const content = document.createElement("div");
         const title = document.createElement("strong");
@@ -260,19 +231,6 @@
     function renderList() {
         const fragment = document.createDocumentFragment();
 
-        for (const vehicle of latestVehicles) {
-            const item = document.createElement("li");
-            const title = document.createElement("strong");
-            const details = document.createElement("span");
-
-            item.className = "vehicle-item";
-            title.textContent = `Маршрут № ${vehicle.route_number}`;
-            details.textContent =
-                `Демо-координаты: ${Number(vehicle.lat).toFixed(4)}, ${Number(vehicle.lon).toFixed(4)}`;
-            item.append(title, details);
-            fragment.append(item);
-        }
-
         for (const position of latestPositions) {
             const item = document.createElement("li");
             const title = document.createElement("strong");
@@ -288,41 +246,10 @@
         }
 
         listElement.replaceChildren(fragment);
-        countElement.textContent = String(latestVehicles.length + latestPositions.length);
+        countElement.textContent = String(latestPositions.length);
     }
 
     // --- Markers --------------------------------------------------------
-    function renderMarkers(vehicles) {
-        const visibleIds = new Set();
-
-        for (const vehicle of vehicles) {
-            visibleIds.add(vehicle.id);
-            const position = [Number(vehicle.lat), Number(vehicle.lon)];
-            let marker = markersById.get(vehicle.id);
-
-            if (!marker) {
-                marker = L.marker(position, {
-                    icon: createRouteIcon(vehicle.route_number),
-                    title: `Демо-маршрут № ${vehicle.route_number}`,
-                    alt: `Демонстрационная метка маршрута ${vehicle.route_number}`,
-                }).addTo(map);
-                markersById.set(vehicle.id, marker);
-            } else {
-                marker.setLatLng(position);
-                marker.setIcon(createRouteIcon(vehicle.route_number));
-            }
-
-            marker.bindPopup(createPopup(vehicle));
-        }
-
-        for (const [id, marker] of markersById) {
-            if (!visibleIds.has(id)) {
-                marker.remove();
-                markersById.delete(id);
-            }
-        }
-    }
-
     function renderLiveMarkers(positions) {
         const visibleIds = new Set();
 
@@ -365,53 +292,6 @@
         }
     }
 
-    // --- Loading demo points -------------------------------------------
-    async function loadDemoVehicles() {
-        if (demoRequestInProgress) {
-            return;
-        }
-
-        demoRequestInProgress = true;
-        refreshButton.disabled = true;
-        setStatus("Запрашиваю демонстрационные точки у Django-сервера…");
-
-        try {
-            const response = await fetch(demoUrl, {
-                method: "GET",
-                headers: { Accept: "application/json" },
-                cache: "no-store",
-            });
-
-            if (!response.ok) {
-                throw new Error(`Сервер ответил HTTP ${response.status}`);
-            }
-
-            const payload = await response.json();
-            if (payload.mode !== "demo" || !Array.isArray(payload.vehicles)) {
-                throw new Error("Ответ сервера не похож на ожидаемый JSON со списком точек");
-            }
-
-            latestVehicles = payload.vehicles.filter(isValidVehicle);
-            renderMarkers(latestVehicles);
-            renderList();
-            const driverCount = latestPositions.filter((position) => position.is_driver).length;
-            setStatus(
-                `Получено ${latestVehicles.length} демонстрационных меток. ` +
-                    `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
-                "success",
-            );
-        } catch (error) {
-            console.error("Не удалось получить учебные точки:", error);
-            setStatus(
-                "Не удалось получить точки. Проверьте, запущен ли Django-сервер, и откройте Console/Network в инструментах браузера.",
-                "error",
-            );
-        } finally {
-            demoRequestInProgress = false;
-            refreshButton.disabled = false;
-        }
-    }
-
     // --- Loading real positions ----------------------------------------
     async function loadLivePositions() {
         if (!positionsUrl || liveRequestInProgress) {
@@ -441,8 +321,7 @@
             renderList();
             const driverCount = latestPositions.filter((position) => position.is_driver).length;
             setStatus(
-                `Получено ${latestVehicles.length} демонстрационных меток. ` +
-                    `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
+                `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
                 "success",
             );
         } catch (error) {
@@ -645,7 +524,6 @@
 
     // --- Refresh loop ---------------------------------------------------
     function refreshAll() {
-        loadDemoVehicles();
         loadLivePositions();
     }
 

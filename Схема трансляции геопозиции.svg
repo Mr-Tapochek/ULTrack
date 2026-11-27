@@ -66,7 +66,7 @@
   <rect class="pill" x="2640" y="390" width="430" height="118"/>
   <text class="code" x="2665" y="433">GET /api/positions/</text><text class="small" x="2665" y="470">опрос каждые 5 секунд</text>
   <rect class="pill" x="2640" y="535" width="430" height="118"/>
-  <text class="body" x="2665" y="578">Чужим видны только водители;</text><text class="small" x="2665" y="615">свою точку видит её автор</text>
+  <text class="body" x="2665" y="578">Пассажиру — водители;</text><text class="small" x="2665" y="615">водителю — все; своя видна автору</text>
   <rect class="pill" x="2640" y="680" width="430" height="70"/>
   <text class="small" x="2665" y="724">В ответе — свежесть точки</text>
 
@@ -86,7 +86,7 @@
   <rect class="pill" x="900" y="1080" width="600" height="95"/>
   <text class="body" x="925" y="1122">Координата → положение маркера;</text><text class="small" x="925" y="1155">подпись — номер маршрута («1», «12А»)</text>
   <rect class="pill" x="900" y="1190" width="600" height="85"/>
-  <text class="small" x="925" y="1225">Тайлы карты — OpenStreetMap с запасным источником;</text><text class="small" x="925" y="1256">демо-точки /api/demo/vehicles/ помогают проверить карту</text>
+  <text class="small" x="925" y="1225">Тайлы карты — OpenStreetMap с запасным источником;</text><text class="small" x="925" y="1256">точки на карте приходят только из SQLite</text>
   <text class="small" x="900" y="1305">Сервер передаёт GPS-данные, рисует их только браузер</text>
 
   <rect class="box gray" x="1690" y="920" width="700" height="400"/>

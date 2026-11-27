@@ -30,14 +30,17 @@ def make_passenger(username):
 
 
 class MapPageTests(TestCase):
-    def test_home_page_renders_map_and_demo_warning(self):
+    def test_home_page_renders_map_without_demo_text(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="map"')
         self.assertContains(response, 'id="support-button"')
         self.assertContains(response, 'id="support-dialog"')
-        self.assertContains(response, "Демо, не слежение за транспортом.")
+        self.assertContains(response, "УЛТРЕК")
+        self.assertNotContains(response, "Демо")
+        self.assertNotContains(response, "демо")
+        self.assertNotContains(response, "УЧЕБНЫЙ ПРОТОТИП")
 
     def test_home_page_has_broadcast_controls_and_csrf_token(self):
         response = self.client.get("/")
@@ -47,20 +50,10 @@ class MapPageTests(TestCase):
         self.assertContains(response, 'name="csrf-token"')
         self.assertContains(response, 'data-positions-url="/api/positions/"')
         self.assertContains(response, 'data-send-url="/api/positions/send/"')
+        self.assertNotContains(response, "data-api-url")
 
-    def test_demo_vehicle_endpoint_returns_json(self):
-        response = self.client.get("/api/demo/vehicles/")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Content-Type"], "application/json")
-        self.assertEqual(response.json()["mode"], "demo")
-        self.assertEqual(len(response.json()["vehicles"]), 2)
-        self.assertTrue(all(vehicle["is_demo"] for vehicle in response.json()["vehicles"]))
-
-    def test_demo_vehicle_endpoint_rejects_post(self):
-        response = self.client.post("/api/demo/vehicles/", data={})
-
-        self.assertEqual(response.status_code, 405)
+    def test_demo_endpoint_is_removed(self):
+        self.assertEqual(self.client.get("/api/demo/vehicles/").status_code, 404)
 
 
 class PositionReceiveTests(TestCase):

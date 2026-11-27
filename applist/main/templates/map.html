@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    <meta name="description" content="Демонстрационная карта маршруток Ульяновска">
+    <meta name="description" content="Карта маршруток Ульяновска в реальном времени">
     <title>Маршрутки Ульяновска — карта</title>
 
     <link
@@ -20,10 +20,10 @@
     <main class="page-shell">
         <header class="page-header">
             <div>
-                <p class="eyebrow">УЛЬТРЕК · УЧЕБНЫЙ ПРОТОТИП</p>
+                <p class="eyebrow">УЛТРЕК</p>
                 <h1>Маршрутки на карте</h1>
                 <p class="page-description">
-                    Основа карты — Ульяновск. Значки ниже — вымышленные демонстрационные точки.
+                    Карта Ульяновска. Точки появляются, когда пользователи включают трансляцию геопозиции.
                 </p>
             </div>
             <div class="header-actions">
@@ -44,15 +44,6 @@
             </div>
 
         </header>
-
-        <section class="demo-notice" aria-label="Предупреждение о демонстрационных данных">
-            <span class="notice-dot" aria-hidden="true"></span>
-            <p>
-                <strong>Демо, не слежение за транспортом.</strong>
-                Значки ниже — вымышленные точки. Настоящая точка появляется, только если
-                кто-то сам включил трансляцию своей геопозиции.
-            </p>
-        </section>
 
         <section class="map-layout" aria-label="Карта и список точек">
             <aside class="side-panel">
@@ -76,40 +67,38 @@
                 <div class="panel-heading">
                     <div>
                         <p class="eyebrow">СЕЙЧАС НА КАРТЕ</p>
-                        <h2>Примеры меток</h2>
+                        <h2>Метки на карте</h2>
                     </div>
                     <span id="vehicle-count" class="count-badge" aria-label="Количество меток">—</span>
                 </div>
 
                 <p id="map-status" class="status-message" role="status" aria-live="polite">
-                    Загружаю учебные точки…
+                    Загружаю точки…
                 </p>
 
                 <button id="refresh-button" class="refresh-button" type="button">
                     Обновить точки
                 </button>
 
-                <ul id="vehicle-list" class="vehicle-list" aria-label="Демонстрационные маршрутки"></ul>
+                <ul id="vehicle-list" class="vehicle-list" aria-label="Пользователи на карте"></ul>
 
                 <p class="panel-hint">
-                    Демо-точки приходят с сервера как пример. Реальные точки передают сами
-                    пользователи, пока у них включена трансляция.
+                    Точки приходят от пользователей, пока у них включена трансляция геопозиции.
                 </p>
             </aside>
 
             <div
                 id="map"
                 class="map-canvas"
-                data-api-url="{% url 'demo_vehicle_locations' %}"
                 data-positions-url="{% url 'position_list' %}"
                 data-send-url="{% url 'position_receive' %}"
                 role="region"
-                aria-label="Интерактивная демонстрационная карта Ульяновска"
+                aria-label="Интерактивная карта Ульяновска"
             ></div>
         </section>
 
         <footer class="page-footer">
-            <span>Демо-положение может быть неточным и не соответствует реальным маршруткам.</span>
+            <span>Точность зависит от GPS-устройства и настроек браузера.</span>
             <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">
                 Сообщить об ошибке карты
             </a>
@@ -142,7 +131,7 @@
                 <span class="support-option-icon" aria-hidden="true">01</span>
                 <div>
                     <h3>Метки на карте</h3>
-                    <p>Демо-метки — учебные точки. Реальные точки появляются, когда кто-то включил трансляцию своей геопозиции.</p>
+                    <p>Водители видны всем пользователям, а водители видят и пассажиров. Точка появляется, когда включена трансляция геопозиции.</p>
                 </div>
             </article>
             <article class="support-option">
@@ -172,7 +161,7 @@
                 </span>
             </a>
         </div>
-        <p class="support-note">ULTrack — учебный прототип. Реальные координаты передаются только с вашего разрешения и только пока трансляция включена.</p>
+        <p class="support-note">Координаты передаются только с вашего разрешения и только пока трансляция включена.</p>
     </dialog>
 
     <script

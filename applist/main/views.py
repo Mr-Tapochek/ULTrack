@@ -18,33 +18,9 @@ POSITION_TTL_SECONDS = 30
 MIN_SEND_INTERVAL_SECONDS = 1
 
 
-# Только демонстрационные точки вокруг центра Ульяновска.
-# Это НЕ координаты настоящих маршруток и не источник GPS.
-DEMO_VEHICLES = [
-    {"id": "demo-1", "route_number": "1", "lat": 54.3142, "lon": 48.4031},
-    {"id": "demo-2", "route_number": "2", "lat": 54.3087, "lon": 48.3975},
-]
-
-
 def map_page(request):
-    """Отображает карту с демонстрационными и реальными точками передатчиков."""
+    """Отображает карту с реальными точками передатчиков."""
     return render(request, "map.html")
-
-
-@require_GET
-def demo_vehicle_locations(request):
-    """Возвращает пример JSON-ответа для JavaScript карты."""
-    now = timezone.now().isoformat()
-    vehicles = [
-        {
-            **vehicle,
-            "accuracy_m": 25,
-            "updated_at": now,
-            "is_demo": True,
-        }
-        for vehicle in DEMO_VEHICLES
-    ]
-    return JsonResponse({"mode": "demo", "vehicles": vehicles})
 
 
 def _transmitter_key(request):
