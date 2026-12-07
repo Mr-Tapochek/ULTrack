@@ -1,0 +1,100 @@
+# Постоянная бесплатная ссылка на PythonAnywhere
+
+PythonAnywhere — бесплатный хостинг для Django. Он даёт постоянный HTTPS-адрес вида
+`https://<имя-пользователя>.pythonanywhere.com`, и сайт работает 24/7 без вашего
+компьютера. Это самый простой способ получить ссылку, которая не меняется после
+каждого запуска.
+
+## Что подготовлено в проекте
+
+- `DEBUG = False` и разрешён домен `*.pythonanywhere.com`.
+- `STATIC_ROOT = applist/staticfiles` для команды `collectstatic`.
+- `applist/app/wsgi.py` сам добавляет каталог проекта в `sys.path`.
+- HTTPS и домен предоставляет сам хостинг, поэтому геолокация работает.
+
+## 1. Залейте свежую версию на GitHub
+
+На своём компьютере:
+
+```bash
+git push origin feature-Maksim
+```
+
+Если вы хотите отправить работу в новую ветку, используйте:
+
+```bash
+git push -u origin feature-Maksim:feature-Maksim-ultrack
+```
+
+На хостинге удобно клонировать именно ту ветку, которую вы запушили.
+
+## 2. Создайте аккаунт
+
+1. Откройте `https://www.pythonanywhere.com/registration/register/beginner/`.
+2. Создайте бесплатный аккаунт. Запомните имя пользователя — оно станет частью
+   адреса сайта, например `https://ultrack.pythonanywhere.com`.
+
+## 3. Загрузите проект на хостинг
+
+На PythonAnywhere откройте вкладку **Consoles → Bash** и выполните:
+
+```bash
+git clone https://github.com/Mr-Tapochek/ULTrack.git
+cd ULTrack
+mkvirtualenv ultrack-env --python=/usr/bin/python3.11
+pip install -r requirements.txt
+```
+
+Если уже есть клон, вместо `git clone` используйте `git pull`.
+
+Затем подготовьте базу и статику:
+
+```bash
+cd ~/ULTrack/applist
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
+python manage.py createsuperuser
+```
+
+`createsuperuser` нужен только для доступа к `/admin/`, на работу карты он не влияет.
+
+## 4. Настройте веб-приложение
+
+Откройте вкладку **Web → Add a new web app → Manual configuration** и выберите
+Python 3.11. После создания приложения в настройках укажите:
+
+| Поле                | Значение                                        |
+|---------------------|-------------------------------------------------|
+| Source code         | `/home/<пользователь>/ULTrack/applist`          |
+| Working directory   | `/home/<пользователь>/ULTrack/applist`          |
+| WSGI file           | `/home/<пользователь>/ULTrack/applist/app/wsgi.py` |
+| Virtualenv          | `/home/<пользователь>/.virtualenvs/ultrack-env` |
+| Static files URL    | `/static/`                                      |
+| Static files directory | `/home/<пользователь>/ULTrack/applist/staticfiles` |
+
+Не нужно ничего менять в самом WSGI-файле: `DJANGO_SETTINGS_MODULE` уже задан,
+а путь к проекту `wsgi.py` добавляет сам.
+
+## 5. Обновляйте сайт
+
+Когда вы пушите новые изменения, на PythonAnywhere достаточно:
+
+```bash
+cd ~/ULTrack
+git pull
+source ~/.virtualenvs/ultrack-env/bin/activate
+pip install -r requirements.txt
+cd applist
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
+```
+
+После этого нажмите **Reload** на вкладке **Web**. Адрес останется прежним:
+`https://<пользователь>.pythonanywhere.com/`.
+
+## Что важно помнить
+
+- Бесплатный аккаунт PythonAnywhere даёт один сайт и ограниченные ресурсы CPU.
+- База данных на хостинге создаётся заново: локальный `db.sqlite3` в git не входит.
+- Если аккаунт не заходить очень долго, платформа может приостановить сайт.
+- `pinggy==0.3.1` в `requirements.txt` на хостинге не используется, но не мешает.

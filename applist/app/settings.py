@@ -26,20 +26,27 @@ def _env_list(name, default=''):
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ly^@wii4yey43_1%6!6gzwe^y+mmmkc$!12&6cpj(h5v6g1r-z'
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-ly^@wii4yey43_1%6!6gzwe^y+mmmkc$!12&6cpj(h5v6g1r-z',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-# По умолчанию принимаем любой Host, чтобы сайт открывался по LAN-IP/туннелю.
+# По умолчанию принимаем локальные адреса и бесплатный домен PythonAnywhere.
+# Для локального LAN/HTTPS или туннеля скрипты сами задают DJANGO_ALLOWED_HOSTS="*".
 # Для постоянного публичного сервера задайте явный список через
 # DJANGO_ALLOWED_HOSTS (например, "example.com,www.example.com").
-ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', '*')
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.pythonanywhere.com')
 
-# Для HTTPS-туннеля (ngrok/localtunnel/Reverse Proxy) нужен точный origin,
-# иначе Django отклонит POST-запросы регистрации и трансляции геопозиции.
+# Для HTTPS-туннеля или PythonAnywhere нужен точный origin, иначе Django
+# отклонит POST-запросы регистрации и трансляции геопозиции.
 # Пример: DJANGO_CSRF_TRUSTED_ORIGINS=https://abcd-1234.ngrok-free.app
-CSRF_TRUSTED_ORIGINS = [origin.rstrip('/') for origin in _env_list('DJANGO_CSRF_TRUSTED_ORIGINS')]
+CSRF_TRUSTED_ORIGINS = [
+    origin.rstrip('/')
+    for origin in _env_list('DJANGO_CSRF_TRUSTED_ORIGINS', 'https://*.pythonanywhere.com')
+]
 
 
 # Application definition
@@ -135,6 +142,9 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
+# Куда складывать общую статику для хостинга (python applist/manage.py collectstatic).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
