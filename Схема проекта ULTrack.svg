@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="3160" viewBox="0 0 3600 3160" role="img" aria-labelledby="title desc">
+  <title id="title">ULTrack — схема проекта: файлы и как работает сайт</title>
+  <desc id="desc">Подробная схема проекта: четыре потока работы (открытие карты, регистрация и вход, трансляция геопозиции, показ точек с правилами видимости), файловая карта с описанием каждого файла и способы запуска — локально по HTTPS, по HTTP или через туннель и на постоянном хостинге PythonAnywhere.</desc>
+  <style>
+    .bg{fill:#f4f7fb}
+    .title{font:700 54px Arial,sans-serif;fill:#172b4d}
+    .subtitle{font:28px Arial,sans-serif;fill:#43536a}
+    .head{font:700 31px Arial,sans-serif;fill:#172b4d}
+    .body{font:25px Arial,sans-serif;fill:#24364b}
+    .small{font:22px Arial,sans-serif;fill:#43536a}
+    .code{font:700 24px Consolas,monospace;fill:#172b4d}
+    .box{stroke-width:3;rx:24}
+    .blue{fill:#e9f3ff;stroke:#3680bd}
+    .green{fill:#e8f7ee;stroke:#3c9a66}
+    .purple{fill:#f2edfa;stroke:#8060b0}
+    .gold{fill:#fff5dc;stroke:#c49324}
+    .gray{fill:#f0f2f5;stroke:#8993a2}
+    .inner{fill:#ffffff;stroke:#d7dee8;stroke-width:2;rx:18}
+    .row{fill:#ffffff;stroke:#d7dee8;stroke-width:1.5;rx:14}
+  </style>
+  <rect class="bg" width="3600" height="3160"/>
+  <text class="title" x="100" y="100">ULTrack — как устроен сайт: файлы, потоки данных и запуск</text>
+  <text class="subtitle" x="104" y="152">Django 5.2 · SQLite · Leaflet и OpenStreetMap · HTTPS. Публично — PythonAnywhere (24/7), локально — start_https.cmd</text>
+
+  <!-- ================= SECTION 1: HOW THE SITE WORKS ================= -->
+  <rect class="box blue" x="90" y="220" width="3420" height="990"/>
+  <text class="head" x="130" y="282">1. Как работает сайт — четыре основных потока</text>
+  <text class="subtitle" x="134" y="324" style="font-size:24px">Все запросы идут по HTTPS. Маршруты задаёт app/urls.py, данные хранятся в SQLite, логику выполняют views.py.</text>
+
+  <!-- Flow 1 -->
+  <rect class="inner" x="130" y="346" width="1670" height="396"/>
+  <text class="head" x="170" y="398">1. Открытие карты</text>
+  <text class="body" x="170" y="444">GET / — браузер запрашивает главную страницу</text>
+  <text class="small" x="170" y="492">HTTPS: сертификат PythonAnywhere или самоподписанный в applist/.https</text>
+  <text class="small" x="170" y="530">WSGI: /var/www/…_wsgi.py → applist/app/wsgi.py (sys.path, настройки)</text>
+  <text class="small" x="170" y="568">app/urls.py → main/urls.py → main/views.py · map_page()</text>
+  <text class="small" x="170" y="606">Шаблон main/templates/map.html рендерится в HTML</text>
+  <text class="small" x="170" y="644">Браузер подгружает static/css/style.css и static/js/map.js</text>
+  <text class="small" x="170" y="682">Leaflet и тайлы OSM рисуют карту; map.js начинает опрос API</text>
+
+  <!-- Flow 2 -->
+  <rect class="inner" x="1810" y="346" width="1670" height="396"/>
+  <text class="head" x="1850" y="398">2. Регистрация и вход</text>
+  <text class="body" x="1850" y="444">Ссылки в map.html: /auth/login/ и /auth/register/</text>
+  <text class="small" x="1850" y="492">app/urls.py → auth/urls.py → auth/views.py, формы — auth/forms.py</text>
+  <text class="small" x="1850" y="530">Регистрация создаёт User и Profile: роль и номер маршрута</text>
+  <text class="small" x="1850" y="568">Водителю номер маршрута обязателен — проверка на сервере</text>
+  <text class="small" x="1850" y="606">Вход: authenticate() → login(); cookie сессии sessionid</text>
+  <text class="small" x="1850" y="644">Формы защищены CSRF-токеном; после входа redirect(/)</text>
+  <text class="small" x="1850" y="682">Страница знает request.user; видимость точек решает сервер</text>
+
+  <!-- Flow 3 -->
+  <rect class="inner" x="130" y="766" width="1670" height="396"/>
+  <text class="head" x="170" y="818">3. Трансляция геопозиции</text>
+  <text class="body" x="170" y="864">map.js: кнопка «Начать трансляцию» → navigator.geolocation</text>
+  <text class="small" x="170" y="912">Каждые 5 секунд — новое измерение координат</text>
+  <text class="small" x="170" y="950">POST /api/positions/send/ + заголовок X-CSRFToken, тело JSON</text>
+  <text class="small" x="170" y="988">Проверки: JSON, lat −90…90, lon −180…180, не чаще 1 раза в секунду</text>
+  <text class="small" x="170" y="1026">update_or_create VehiclePosition: по user или session_key гостя</text>
+  <text class="small" x="170" y="1064">Номер маршрута берётся из Profile, а не из запроса</text>
+  <text class="small" x="170" y="1102">Ответ JSON: координаты, точность, время, ttl 30 с — своя метка</text>
+
+  <!-- Flow 4 -->
+  <rect class="inner" x="1810" y="766" width="1670" height="396"/>
+  <text class="head" x="1850" y="818">4. Показ точек и видимость</text>
+  <text class="body" x="1850" y="864">map.js каждые 5 секунд: GET /api/positions/ (cache: no-store)</text>
+  <text class="small" x="1850" y="912">position_list(): только точки не старше 30 секунд (TTL)</text>
+  <text class="small" x="1850" y="950">Водитель видит всех авторизованных пользователей и себя</text>
+  <text class="small" x="1850" y="988">Пассажир и гость видят только водителей и себя</text>
+  <text class="small" x="1850" y="1026">Чужие гостевые точки не показываются никому</text>
+  <text class="small" x="1850" y="1064">Ответ JSON → маркеры Leaflet, список и счётчик на карте</text>
+  <text class="small" x="1850" y="1102">Нет обновлений 30 с — точка исчезает; история пути не хранится</text>
+
+  <!-- ================= SECTION 2: FILE MAP ================= -->
+  <rect class="box green" x="90" y="1250" width="3420" height="1190"/>
+  <text class="head" x="130" y="1312">2. Файловая карта — какой файл за что отвечает</text>
+  <text class="subtitle" x="134" y="1354" style="font-size:24px">Корень проекта — папка applist/; пути указаны от неё. Слева — сервер и авторизация, справа — клиент, данные и запуск.</text>
+
+  <!-- Left column -->
+  <rect class="row" x="130" y="1386" width="1670" height="72"/>
+  <text class="code" x="154" y="1416">manage.py</text>
+  <text class="small" x="154" y="1446">Команды Django: runserver, migrate, collectstatic, test, createsuperuser.</text>
+
+  <rect class="row" x="130" y="1470" width="1670" height="72"/>
+  <text class="code" x="154" y="1500">app/settings.py</text>
+  <text class="small" x="154" y="1530">Настройки: SQLite, шаблоны, статика, DEBUG, ALLOWED_HOSTS, CSRF, SECRET_KEY.</text>
+
+  <rect class="row" x="130" y="1554" width="1670" height="72"/>
+  <text class="code" x="154" y="1584">app/urls.py</text>
+  <text class="small" x="154" y="1614">Корневые маршруты: /admin/, / (карта), /auth/ (вход и регистрация).</text>
+
+  <rect class="row" x="130" y="1638" width="1670" height="72"/>
+  <text class="code" x="154" y="1668">app/wsgi.py</text>
+  <text class="small" x="154" y="1698">Точка входа для веб-сервера: добавляет applist в sys.path, включает настройки.</text>
+
+  <rect class="row" x="130" y="1722" width="1670" height="72"/>
+  <text class="code" x="154" y="1752">main/urls.py</text>
+  <text class="small" x="154" y="1782">Маршруты карты: /, /api/positions/, /api/positions/send/.</text>
+
+  <rect class="row" x="130" y="1806" width="1670" height="72"/>
+  <text class="code" x="154" y="1836">main/views.py</text>
+  <text class="small" x="154" y="1866">Логика: страница карты, приём координат, свежесть 30 с, правила видимости.</text>
+
+  <rect class="row" x="130" y="1890" width="1670" height="72"/>
+  <text class="code" x="154" y="1920">main/models.py</text>
+  <text class="small" x="154" y="1950">VehiclePosition — одна строка на передатчика: последняя точка и время.</text>
+
+  <rect class="row" x="130" y="1974" width="1670" height="72"/>
+  <text class="code" x="154" y="2004">main/templates/map.html</text>
+  <text class="small" x="154" y="2034">Разметка карты: кнопка трансляции, статус, список точек, диалог помощи.</text>
+
+  <rect class="row" x="130" y="2058" width="1670" height="72"/>
+  <text class="code" x="154" y="2088">auth/urls.py</text>
+  <text class="small" x="154" y="2118">Маршруты: /auth/register/, /auth/login/, /auth/logout/.</text>
+
+  <rect class="row" x="130" y="2142" width="1670" height="72"/>
+  <text class="code" x="154" y="2172">auth/views.py</text>
+  <text class="small" x="154" y="2202">Регистрация, вход и выход; после проверки пароля создаёт сессию.</text>
+
+  <rect class="row" x="130" y="2226" width="1670" height="72"/>
+  <text class="code" x="154" y="2256">auth/forms.py</text>
+  <text class="small" x="154" y="2286">Форма регистрации: логин, e-mail, пароли, роль, номер маршрута.</text>
+
+  <rect class="row" x="130" y="2310" width="1670" height="72"/>
+  <text class="code" x="154" y="2340">auth/models.py</text>
+  <text class="small" x="154" y="2370">Profile: роль (водитель/пассажир) и номер маршрута; связь 1:1 с User.</text>
+
+  <!-- Right column -->
+  <rect class="row" x="1820" y="1386" width="1670" height="72"/>
+  <text class="code" x="1844" y="1416">auth/templates/</text>
+  <text class="small" x="1844" y="1446">login.html и register.html — страницы входа и регистрации (с CSRF).</text>
+
+  <rect class="row" x="1820" y="1470" width="1670" height="72"/>
+  <text class="code" x="1844" y="1500">static/js/map.js</text>
+  <text class="small" x="1844" y="1530">Клиент: карта Leaflet, опрос API, отправка GPS каждые 5 с, маркеры.</text>
+
+  <rect class="row" x="1820" y="1554" width="1670" height="72"/>
+  <text class="code" x="1844" y="1584">static/css/style.css</text>
+  <text class="small" x="1844" y="1614">Оформление карты, панелей и форм входа/регистрации.</text>
+
+  <rect class="row" x="1820" y="1638" width="1670" height="72"/>
+  <text class="code" x="1844" y="1668">staticfiles/</text>
+  <text class="small" x="1844" y="1698">Собранная collectstatic статика; на хостинге её отдаёт /static/ (не в git).</text>
+
+  <rect class="row" x="1820" y="1722" width="1670" height="72"/>
+  <text class="code" x="1844" y="1752">https_server.py</text>
+  <text class="small" x="1844" y="1782">Локальный HTTPS-сервер (wsgiref + TLS), нужен для доступа к геолокации.</text>
+
+  <rect class="row" x="1820" y="1806" width="1670" height="72"/>
+  <text class="code" x="1844" y="1836">start_https.cmd / .ps1</text>
+  <text class="small" x="1844" y="1866">Запуск по HTTPS: сертификат в .https, migrate, сервер на 0.0.0.0:8000.</text>
+
+  <rect class="row" x="1820" y="1890" width="1670" height="72"/>
+  <text class="code" x="1844" y="1920">start_server.cmd / .ps1</text>
+  <text class="small" x="1844" y="1950">Запуск по HTTP (runserver) — карта без трансляции геопозиции.</text>
+
+  <rect class="row" x="1820" y="1974" width="1670" height="72"/>
+  <text class="code" x="1844" y="2004">start_tunnel.cmd / .ps1</text>
+  <text class="small" x="1844" y="2034">Временная публичная ссылка через serveo.net для локального сервера.</text>
+
+  <rect class="row" x="1820" y="2058" width="1670" height="72"/>
+  <text class="code" x="1844" y="2088">requirements.txt</text>
+  <text class="small" x="1844" y="2118">Зависимости: Django==5.2.20 (6.x требует Python 3.12+).</text>
+
+  <rect class="row" x="1820" y="2142" width="1670" height="72"/>
+  <text class="code" x="1844" y="2172">db.sqlite3 · migrations/</text>
+  <text class="small" x="1844" y="2202">Файл базы и миграции схемы; применяются командой migrate (db не в git).</text>
+
+  <rect class="row" x="1820" y="2226" width="1670" height="72"/>
+  <text class="code" x="1844" y="2256">README.md, README-*.md</text>
+  <text class="small" x="1844" y="2286">Инструкции: локальный запуск, первые шаги, PythonAnywhere.</text>
+
+  <rect class="row" x="1820" y="2310" width="1670" height="72"/>
+  <text class="code" x="1844" y="2340">.gitignore</text>
+  <text class="small" x="1844" y="2370">Не попадают в git: .venv/, db.sqlite3, staticfiles/, .https/.</text>
+
+  <!-- ================= SECTION 3: LAUNCH AND HOSTING ================= -->
+  <rect class="box purple" x="90" y="2480" width="3420" height="430"/>
+  <text class="head" x="130" y="2542">3. Запуск и хостинг — через что работает сайт</text>
+  <text class="subtitle" x="134" y="2584" style="font-size:24px">Один и тот же Django-проект запускается локально из скриптов и на хостинге через WSGI.</text>
+
+  <rect class="inner" x="130" y="2610" width="1090" height="270"/>
+  <text class="head" x="170" y="2654" style="font-size:28px">Локально · HTTPS (телефон рядом)</text>
+  <text class="small" x="170" y="2702">start_https.cmd → start_https.ps1 → https_server.py</text>
+  <text class="small" x="170" y="2738">Сертификат в applist/.https, пересоздаётся при смене IP</text>
+  <text class="small" x="170" y="2774">https://localhost:8000/ и https://&lt;IP&gt;:8000/</text>
+  <text class="small" x="170" y="2810">Настоящий HTTPS → браузер разрешает геолокацию</text>
+  <text class="small" x="170" y="2846">Закрыли окно консоли — сервер остановился</text>
+
+  <rect class="inner" x="1250" y="2610" width="1090" height="270"/>
+  <text class="head" x="1290" y="2654" style="font-size:28px">Локально · HTTP и туннель</text>
+  <text class="small" x="1290" y="2702">start_server.cmd → runserver 0.0.0.0:8000</text>
+  <text class="small" x="1290" y="2738">Карта работает, но GPS браузер запретит (кроме localhost)</text>
+  <text class="small" x="1290" y="2774">start_tunnel.cmd → serveo.net: временный HTTPS-адрес</text>
+  <text class="small" x="1290" y="2810">Скрипты задают ALLOWED_HOSTS и CSRF_TRUSTED_ORIGINS</text>
+  <text class="small" x="1290" y="2846">Адрес туннеля меняется при перезапуске</text>
+
+  <rect class="inner" x="2370" y="2610" width="1090" height="270"/>
+  <text class="head" x="2410" y="2654" style="font-size:28px">Публично · PythonAnywhere (24/7)</text>
+  <text class="small" x="2410" y="2702">GitHub, ветка ultrack-hosting → на PA: git pull</text>
+  <text class="small" x="2410" y="2738">migrate + collectstatic → кнопка Reload</text>
+  <text class="small" x="2410" y="2774">/var/www/…_wsgi.py подключает applist/app/wsgi.py</text>
+  <text class="small" x="2410" y="2810">Статика /static/ ← applist/staticfiles/</text>
+  <text class="small" x="2410" y="2846">https://ultrack.pythonanywhere.com/ — домен и HTTPS от PA</text>
+
+  <!-- ================= FOOTER ================= -->
+  <rect class="box gold" x="90" y="2940" width="3420" height="170"/>
+  <text class="small" x="130" y="2988">• Передавать координаты может любой пользователь и гость; различается только видимость: водители видны всем, пассажиры — только водителям.</text>
+  <text class="small" x="130" y="3024">• В SQLite хранится одна последняя точка на передатчика; точка старше 30 секунд не выдаётся; история пути не хранится.</text>
+  <text class="small" x="130" y="3060">• JavaScript и Python не связаны напрямую — только HTTPS/JSON через описанный API.</text>
+</svg>
