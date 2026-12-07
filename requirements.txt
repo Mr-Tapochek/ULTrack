@@ -1,2 +1,1 @@
-Django==6.1.2
-pinggy==0.3.1  # публичный HTTPS-туннель для start_pinggy.py
+Django==5.2.20  # 6.x требует Python 3.12+, а на PythonAnywhere используется Python 3.11

@@ -35,7 +35,7 @@ python manage.py runserver 0.0.0.0:8000
 
 Если нужна трансляция геопозиции, запустите `start_https.cmd` из папки `applist`: он создаст самоподписанный сертификат и поднимет сайт по HTTPS. Откройте `https://localhost:8000/` или `https://<IP-компьютера>:8000/` с другого устройства той же сети и один раз примите предупреждение сертификата (IP покажет команда `ipconfig`). По обычному `http://...` браузер запретит доступ к геолокации. Если IP компьютера изменится, скрипт сам пересоздаст сертификат при следующем запуске.
 
-Чтобы сайт открылся из интернета, запустите `start_pinggy.cmd` из папки `applist` (перед первым запуском: `..\venv\Scripts\python.exe -m pip install -r ..\requirements.txt`). Он напечатает публичные адреса вида `https://xxxx.run.pinggy-free.link`. Перед сайтом Pinggy показывает кнопку «Enter site» — нажмите её один раз. Геолокация по такой ссылке работает: туннель отдаёт настоящий HTTPS. Бесплатный адрес может меняться через несколько часов, тогда скрипт сам переподключится и покажет новый.
+Для постоянной ссылки из интернета используйте PythonAnywhere: он даёт HTTPS-адрес вида `https://ultrack.pythonanywhere.com/` и сайт работает 24/7 без вашего компьютера. Подробная инструкция — в [`README-pythonanywhere.md`](README-pythonanywhere.md).
 
 Резервный вариант — `start_tunnel.cmd` (Serveo): он печатает `Forwarding HTTP traffic from https://...`, но соединение может обрываться, и перед сайтом тоже есть предупреждение.
 
@@ -64,8 +64,6 @@ applist/
 ├── start_server.ps1                    # миграции + runserver 0.0.0.0:8000
 ├── start_https.cmd                      # HTTPS-запуск двойным щелчком
 ├── start_https.ps1                      # сертификат + миграции + HTTPS
-├── start_pinggy.cmd                    # публичная ссылка через Pinggy
-├── start_pinggy.py                     # локальный сервер + туннель Pinggy
 ├── start_tunnel.cmd                     # резерв: публичная ссылка через serveo
 ├── start_tunnel.ps1                     # локальный сервер + SSH-туннель
 ├── https_server.py                      # Django через wsgiref + TLS

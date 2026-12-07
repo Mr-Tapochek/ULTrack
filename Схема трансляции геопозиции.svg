@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3200" height="2300" viewBox="0 0 3200 2300" role="img" aria-labelledby="title desc">
   <title id="title">ULTrack: как геопозиция маршрутки попадает на карту пассажира</title>
-  <desc id="desc">Схема реальной работы проекта: скрипты запуска start_https.cmd и start_pinggy.cmd, HTTPS-сервер на Python, туннель Pinggy для публичной ссылки, путь точки от телефона водителя через браузер и Django API с базой SQLite к браузеру пассажира и карте Leaflet.</desc>
+  <desc id="desc">Схема реальной работы проекта: запуск start_https.cmd локально или постоянный хостинг PythonAnywhere, HTTPS-сервер на Python, путь точки от телефона водителя через браузер и Django API с базой SQLite к браузеру пассажира и карте Leaflet.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13 Z" fill="#1769aa"/></marker>
     <marker id="arrowGreen" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13 Z" fill="#17824b"/></marker>
@@ -16,7 +16,7 @@
   </defs>
   <rect class="bg" width="3200" height="2300"/>
   <text class="title" x="100" y="100">ULTrack: как геопозиция маршрутки попадает на карту пассажира</text>
-  <text class="subtitle" x="104" y="150">Реализация: браузеры → HTTPS/JSON → Django (Python) → SQLite → обратно. Запуск: start_https.cmd (локально) или start_pinggy.cmd (публичная ссылка через туннель Pinggy)</text>
+  <text class="subtitle" x="104" y="150">Реализация: браузеры → HTTPS/JSON → Django (Python) → SQLite → обратно. Запуск: start_https.cmd (локально) или PythonAnywhere (публичная ссылка)</text>
 
   <!-- ============ Row 1: data flow ============ -->
   <rect class="box blue" x="90" y="235" width="530" height="560"/>
@@ -122,20 +122,20 @@
   <text class="small" x="130" y="1875">Окно консоли открыто — сервер работает; закрыли окно — сервер остановился</text>
 
   <rect class="box purple" x="1650" y="1410" width="1450" height="490"/>
-  <text class="head" x="1690" y="1470">9. Публичная ссылка из интернета — start_pinggy.cmd</text>
-  <text class="body" x="1690" y="1525">Тот же проект, но «начинка» без TLS: шифрование от посетителя до сайта даёт туннель.</text>
+  <text class="head" x="1690" y="1470">9. Постоянная публичная ссылка — PythonAnywhere</text>
+  <text class="body" x="1690" y="1525">Сайт работает 24/7 без вашего компьютера; HTTPS и домен даёт хостинг.</text>
   <rect class="pill" x="1690" y="1565" width="400" height="100"/>
-  <text class="code" x="1715" y="1607">start_pinggy.py</text><text class="small" x="1715" y="1642">поднимает сервер и туннель</text>
+  <text class="code" x="1715" y="1607">PythonAnywhere</text><text class="small" x="1715" y="1642">Web-приложение</text>
   <path class="arrow" stroke="#687386" marker-end="url(#arrowGray)" d="M2095 1615 H2130"/>
   <rect class="pill" x="2140" y="1565" width="400" height="100"/>
-  <text class="code" x="2165" y="1607">HTTP 127.0.0.1:8001</text><text class="small" x="2165" y="1642">режим ULTRACK_PLAIN_HTTP=1</text>
+  <text class="code" x="2165" y="1607">wsgi.py</text><text class="small" x="2165" y="1642">applist/app/wsgi.py</text>
   <path class="arrow" stroke="#687386" marker-end="url(#arrowGray)" d="M2545 1615 H2580"/>
   <rect class="pill" x="2590" y="1565" width="460" height="100"/>
-  <text class="code" x="2615" y="1607">pinggy (библиотека)</text><text class="small" x="2615" y="1642">туннель к серверам Pinggy</text>
-  <text class="body" x="1690" y="1735">Публичный адрес: https://xxxx.run.pinggy-free.link (второй: xxxx.free.pinggy.net)</text>
-  <text class="small" x="1690" y="1785">Настоящий HTTPS даёт туннель — браузер разрешает геолокацию; схема https выставлена для CSRF</text>
-  <text class="small" x="1690" y="1830">Адрес новый при каждом запуске; перед сайтом страница Pinggy — один раз нажать «Enter site»</text>
-  <text class="small" x="1690" y="1875">Окно открыто — ссылка живёт; окно закрыли (или ПК выключен) — ссылка перестала отвечать</text>
+  <text class="code" x="2615" y="1607">Django app.settings</text><text class="small" x="2615" y="1642">HTTPS-домен хостинга</text>
+  <text class="body" x="1690" y="1735">Публичный адрес: https://ultrack.pythonanywhere.com/</text>
+  <text class="small" x="1690" y="1785">Git push → Web Reload; миграции и collectstatic выполняются на хостинге</text>
+  <text class="small" x="1690" y="1830">Адрес постоянный; домен и HTTPS даёт хостинг</text>
+  <text class="small" x="1690" y="1875">Бесплатный аккаунт имеет ограниченные ресурсы и требует периодического захода</text>
 
   <!-- ============ Bottom legend ============ -->
   <rect class="box gold" x="90" y="1990" width="3010" height="290"/>

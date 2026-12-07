@@ -20,10 +20,11 @@ PythonAnywhere — бесплатный хостинг для Django. Он да�
 git push origin feature-Maksim
 ```
 
-Если вы хотите отправить работу в новую ветку, используйте:
+Если работа идёт в отдельной ветке хостинга (например, `ultrack-hosting`, с которой
+склонирован PythonAnywhere), отправляйте её так:
 
 ```bash
-git push -u origin feature-Maksim:feature-Maksim-ultrack
+git push origin feature-Maksim:ultrack-hosting
 ```
 
 На хостинге удобно клонировать именно ту ветку, которую вы запушили.
@@ -67,13 +68,31 @@ Python 3.11. После создания приложения в настрой�
 |---------------------|-------------------------------------------------|
 | Source code         | `/home/<пользователь>/ULTrack/applist`          |
 | Working directory   | `/home/<пользователь>/ULTrack/applist`          |
-| WSGI file           | `/home/<пользователь>/ULTrack/applist/app/wsgi.py` |
 | Virtualenv          | `/home/<пользователь>/.virtualenvs/ultrack-env` |
 | Static files URL    | `/static/`                                      |
 | Static files directory | `/home/<пользователь>/ULTrack/applist/staticfiles` |
 
-Не нужно ничего менять в самом WSGI-файле: `DJANGO_SETTINGS_MODULE` уже задан,
-а путь к проекту `wsgi.py` добавляет сам.
+PythonAnywhere использует собственный WSGI-файл — ссылка на него есть на вкладке
+Web (**WSGI configuration file**, обычно `/var/www/<имя-пользователя>_pythonanywhere_com_wsgi.py`).
+Замените его содержимое целиком на такой код:
+
+```python
+import os
+import sys
+
+path = "/home/<пользователь>/ULTrack/applist"
+if path not in sys.path:
+    sys.path.insert(0, path)
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "app.settings")
+
+from django.core.wsgi import get_wsgi_application
+application = get_wsgi_application()
+```
+
+Виртуальную среду в этом файле указывать не нужно: PythonAnywhere подключает
+путь из поля **Virtualenv** сам. Файл `applist/app/wsgi.py` из репозитория
+веб-приложение не использует, он нужен для локальных запусков.
 
 ## 5. Обновляйте сайт
 
@@ -97,4 +116,3 @@ python manage.py collectstatic --noinput
 - Бесплатный аккаунт PythonAnywhere даёт один сайт и ограниченные ресурсы CPU.
 - База данных на хостинге создаётся заново: локальный `db.sqlite3` в git не входит.
 - Если аккаунт не заходить очень долго, платформа может приостановить сайт.
-- `pinggy==0.3.1` в `requirements.txt` на хостинге не используется, но не мешает.
