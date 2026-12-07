@@ -23,6 +23,13 @@
     <link rel="stylesheet" href="{% static 'css/map.css' %}">
 </head>
 <body class="map-page">
+    <!-- Экран заставки (интро) -->
+    <div id="splash-screen">
+        <div id="splash-logo">УлТрек</div>
+    </div>
+
+
+
     <main class="app-shell">
         <header class="appbar">
             <div class="appbar-identity">
@@ -187,6 +194,46 @@
         crossorigin=""
         defer
     ></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const splash = document.getElementById('splash-screen');
+            const logo = document.getElementById('splash-logo');
+
+            const navEntries = performance.getEntriesByType("navigation");
+            if (navEntries.length > 0 && navEntries[0].type === "reload") {
+                sessionStorage.removeItem('splashShown'); 
+            }
+
+            if (sessionStorage.getItem('splashShown')) {
+                splash.style.display = 'none';
+                return;
+            }
+
+            const preventScroll = (e) => e.preventDefault();
+            document.addEventListener('touchmove', preventScroll, { passive: false });
+            document.addEventListener('wheel', preventScroll, { passive: false });
+            document.documentElement.classList.add('splash-active');
+            document.body.classList.add('splash-active');
+
+            setTimeout(() => {
+                logo.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                splash.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    splash.remove();
+                    document.documentElement.classList.remove('splash-active');
+                    document.body.classList.remove('splash-active');
+                    document.removeEventListener('touchmove', preventScroll);
+                    document.removeEventListener('wheel', preventScroll);
+                    
+                    sessionStorage.setItem('splashShown', 'true');
+                }, 400); 
+            }, 1200); 
+        });
+    </script>
     <script src="{% static 'js/map.js' %}" defer></script>
 </body>
 </html>
