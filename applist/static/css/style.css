@@ -1,82 +1,113 @@
+/* ULTrack auth pages: same paper, ink and one signal amber as the map. */
 :root {
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --text: #1a1d24;
-    --muted: #6b7280;
-    --border: #e2e6ee;
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
-    --danger: #dc2626;
-    --radius: 12px;
+    color-scheme: light;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --paper: #f3f0e9;
+    --surface: #fbfaf6;
+    --raised: #ebe6dc;
+    --ink: #17150f;
+    --ink-2: #4a4538;
+    --ink-3: #766f60;
+    --line: rgb(23 21 15 / 11%);
+    --line-strong: rgb(23 21 15 / 24%);
+    --signal: #f0b31a;
+    --signal-hover: #dda20d;
+    --bad: #a8291d;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
 
 body {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    padding: 32px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Контейнер */
+/* auto margins keep a tall form from being clipped at the top */
 .container {
+    width: 100%;
     max-width: 420px;
-    margin: 60px auto;
-    padding: 0 16px;
+    margin: auto;
+}
+
+.container.wide {
+    max-width: 560px;
 }
 
 .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     padding: 32px;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
 }
 
-/* Логотип / заголовок сайта */
+/* --- Brand ----------------------------------------------------------- */
 .brand {
-    text-align: center;
-    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
 }
 
 .brand-name {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: -0.5px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.brand-name::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background: var(--signal);
+    box-shadow: inset 0 0 0 1px rgb(23 21 15 / 18%);
 }
 
 .brand-sub {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 4px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 12px;
 }
 
 h1 {
-    font-size: 20px;
-    font-weight: 600;
     margin: 0 0 20px;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
 }
 
-h2 {
-    font-size: 16px;
-    font-weight: 600;
-    margin: 0 0 16px;
-}
-
-/* Поля формы */
+/* --- Fields ---------------------------------------------------------- */
 form p {
     margin: 0 0 16px;
 }
 
 label {
     display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
     margin-bottom: 6px;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
 }
 
 input[type="text"],
@@ -85,238 +116,178 @@ input[type="password"],
 input[type="number"],
 select {
     width: 100%;
-    padding: 10px 12px;
-    font-size: 15px;
-    color: var(--text);
-    background: #fff;
-    border: 1px solid var(--border);
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
     outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
 select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: var(--ink);
+    outline: 2px solid var(--signal);
+    outline-offset: 1px;
 }
 
-/* Радиокнопки роли */
-ul#id_role,
-ul.errorlist {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 16px;
+input::placeholder {
+    color: var(--ink-3);
 }
 
-ul#id_role li {
-    display: inline-block;
-    margin-right: 16px;
+/* Checkbox row: Django puts the label before the input, order fixes that. */
+p:has(> input[type="checkbox"]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
 }
 
-ul#id_role label {
-    display: inline;
-    font-size: 15px;
-    color: var(--text);
+p:has(> input[type="checkbox"]) label {
+    order: 2;
     margin: 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
 }
 
-/* Кнопка */
+p:has(> input[type="checkbox"]) input[type="checkbox"] {
+    order: 1;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--ink);
+}
+
+/* Role radios: two plates, the chosen one gets the ink edge.
+   Django 6 renders them as divs, not ul/li. */
+#id_role {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+#id_role > div {
+    display: flex;
+}
+
+#id_role label {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+#id_role div:has(input:checked) label {
+    border-color: var(--ink);
+    background: var(--raised);
+}
+
+#id_role input[type="radio"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+}
+
+/* --- Submit ---------------------------------------------------------- */
 button[type="submit"] {
     width: 100%;
-    padding: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #fff;
-    background: var(--accent);
-    border: none;
+    height: 44px;
+    margin-top: 4px;
+    border: 0;
     border-radius: 8px;
+    background: var(--signal);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background-color 140ms var(--ease), transform 100ms var(--ease);
 }
 
 button[type="submit"]:hover {
-    background: var(--accent-hover);
+    background: var(--signal-hover);
 }
 
-/* Ссылки */
+button[type="submit"]:active {
+    transform: translateY(1px);
+}
+
+button[type="submit"]:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+/* --- Links and notes ------------------------------------------------- */
 a {
-    color: var(--accent);
-    text-decoration: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
 }
 
 a:hover {
-    text-decoration: underline;
+    text-decoration-color: var(--ink);
 }
 
 .form-footer {
-    text-align: center;
     margin-top: 20px;
-    font-size: 14px;
-    color: var(--muted);
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 12.5px;
 }
 
-/* Ошибки */
+/* --- Errors ---------------------------------------------------------- */
 .error,
 .errorlist {
-    color: var(--danger);
-    font-size: 13px;
     margin: 6px 0 0;
     padding: 0;
+    color: var(--bad);
+    font-size: 12px;
     list-style: none;
 }
 
-/* Сообщение "Привет, user" */
-.greeting {
-    font-size: 16px;
-    margin: 0 0 8px;
-}
-
-.greeting strong {
-    color: var(--accent);
-}
-
-.role-badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: #eef2ff;
-    color: var(--accent);
-    margin-left: 6px;
-    vertical-align: middle;
-}
-
-.muted {
-    color: var(--muted);
-    font-size: 14px;
-}
-
-/* Логаут-кнопка как ссылка */
-.logout-link {
-    display: inline-block;
-    margin-top: 12px;
-    font-size: 14px;
-    color: var(--muted);
-}
-
-.logout-link:hover {
-    color: var(--danger);
-}
-
-/* Главная — чуть шире */
-.container.wide {
-    max-width: 640px;
-}
-
-.hero {
-    text-align: center;
-    margin-bottom: 28px;
-}
-
-.hero h1 {
-    font-size: 28px;
-    margin-bottom: 8px;
-}
-
-.hero p {
-    color: var(--muted);
-    margin: 0;
-}
-
-.auth-form p {
-    margin: 0 0 18px;
-}
-
-/* Подпись поля */
-.auth-form p > label {
-    display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
-    margin-bottom: 6px;
-}
-
-/* Все инпуты внутри формы */
-.auth-form p > input[type="text"],
-.auth-form p > input[type="email"],
-.auth-form p > input[type="password"] {
-    width: 100%;
-    padding: 11px 13px;
-    font-size: 15px;
-    color: var(--text);
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.auth-form p > input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-/* Скрываем стандартные подсказки Django (help_text), если не нужны */
-.auth-form .helptext {
+/* Django help text is hidden on purpose, the labels already say enough. */
+.helptext {
     display: none;
 }
 
-/* Ошибки полей */
-.auth-form .errorlist {
-    list-style: none;
-    margin: 6px 0 0;
-    padding: 0;
-    color: var(--danger);
+.muted {
+    color: var(--ink-3);
     font-size: 13px;
 }
 
-/* Радиокнопки роли (Django рисует <ul id="id_role">) */
-.auth-form ul#id_role {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    gap: 20px;
-}
+@media (max-width: 420px) {
+    .card {
+        padding: 24px;
+    }
 
-.auth-form ul#id_role li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.auth-form ul#id_role label {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 400;
-    color: var(--text);
-    cursor: pointer;
-}
-
-.auth-form ul#id_role input[type="radio"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-
-/* Кнопка */
-.auth-form button[type="submit"] {
-    width: 100%;
-    padding: 12px;
-    margin-top: 4px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #fff;
-    background: var(--accent);
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.auth-form button[type="submit"]:hover {
-    background: var(--accent-hover);
+    #id_role {
+        grid-template-columns: 1fr;
+    }
 }

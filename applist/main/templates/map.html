@@ -8,6 +8,12 @@
     <meta name="description" content="Карта маршруток Ульяновска в реальном времени">
     <title>Маршрутки Ульяновска — карта</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    >
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -16,75 +22,98 @@
     >
     <link rel="stylesheet" href="{% static 'css/map.css' %}">
 </head>
-<body>
-    <main class="page-shell">
-        <header class="page-header">
-            <div>
-                <p class="eyebrow">УЛТРЕК</p>
-                <h1>Маршрутки на карте</h1>
-                <p class="page-description">
-                    Карта Ульяновска. Точки появляются, когда пользователи включают трансляцию геопозиции.
-                </p>
+<body class="map-page">
+    <main class="app-shell">
+        <header class="appbar">
+            <div class="appbar-identity">
+                <span class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span>УлТрек</span>
+                <div class="appbar-titles">
+                    <h1>Маршрутки на карте</h1>
+                    <p class="appbar-meta">Ульяновск · точки появляются, пока включена трансляция геопозиции</p>
+                </div>
             </div>
             <div class="header-actions">
                 {% if user.is_authenticated %}
                     <div class="account-summary">
-                        <p class="greeting">Привет, <strong>{{ user.username }}</strong></p>
+                        <p class="greeting"><strong>{{ user.username }}</strong></p>
                         <span class="role-badge">
                             {% if user.profile.role == 'driver' %}
-                                Водитель{% if user.profile.route_number %} · № {{ user.profile.route_number }}{% endif %}
+                                Водитель{% if user.profile.route_number %} <span class="role-route">№ {{ user.profile.route_number }}</span>{% endif %}
                             {% else %}Пассажир{% endif %}
                         </span>
                     </div>
-                    <a href="{% url 'logout' %}" class="logout-link">Выйти</a>
+                    <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm logout-link">Выйти</a>
                 {% else %}
-                    <p class="muted">Вы не вошли.</p>
-                    <a href="{% url 'login' %}" class="login-link">Войти</a>
+                    <p class="muted">Вы не вошли</p>
+                    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm login-link">Войти</a>
                 {% endif %}
+                <button
+                    id="support-button"
+                    class="btn btn-ghost btn-sm support-button"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="support-dialog"
+                    aria-expanded="false"
+                >
+                    <svg
+                        class="support-button-icon"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.7.25-1.1.9-1.1 1.6v.4"></path>
+                        <path d="M12 17.2h.01"></path>
+                    </svg>
+                    <span>Помощь</span>
+                </button>
             </div>
-
         </header>
 
         <section class="map-layout" aria-label="Карта и список точек">
             <aside class="side-panel">
                 <section class="broadcast-panel" aria-label="Трансляция моей геопозиции">
-                    <p class="eyebrow">МОЯ ГЕОПОЗИЦИЯ</p>
+                    <p class="panel-label">Трансляция</p>
                     <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
                         Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
                     </p>
                     {% if user.is_authenticated and user.profile.role == 'driver' and user.profile.route_number %}
-                        <p class="broadcast-route">Ваш маршрут: <strong>№ {{ user.profile.route_number }}</strong></p>
+                        <p class="broadcast-route">Маршрут <strong>№ {{ user.profile.route_number }}</strong></p>
                     {% endif %}
-                    <button id="broadcast-toggle" class="broadcast-button" type="button" aria-pressed="false">
+                    <button id="broadcast-toggle" class="btn btn-signal broadcast-button" type="button" aria-pressed="false">
                         Начать трансляцию
                     </button>
                     <p class="broadcast-note">
-                        Координаты отправляются каждые 5 секунд и исчезают с карты через 30 секунд
+                        Координаты уходят каждые 5 секунд и исчезают с карты через 30 секунд
                         после остановки. Браузер спросит разрешение на геолокацию.
                     </p>
                 </section>
 
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">СЕЙЧАС НА КАРТЕ</p>
-                        <h2>Метки на карте</h2>
+                <section class="vehicles-panel" aria-label="Точки на карте">
+                    <div class="panel-heading">
+                        <h2>Сейчас на карте</h2>
+                        <span id="vehicle-count" class="count-badge" aria-label="Количество меток">—</span>
                     </div>
-                    <span id="vehicle-count" class="count-badge" aria-label="Количество меток">—</span>
-                </div>
 
-                <p id="map-status" class="status-message" role="status" aria-live="polite">
-                    Загружаю точки…
-                </p>
+                    <p id="map-status" class="status-message" role="status" aria-live="polite">
+                        Загружаю точки…
+                    </p>
 
-                <button id="refresh-button" class="refresh-button" type="button">
-                    Обновить точки
-                </button>
+                    <button id="refresh-button" class="btn btn-ghost refresh-button" type="button">
+                        Обновить точки
+                    </button>
 
-                <ul id="vehicle-list" class="vehicle-list" aria-label="Пользователи на карте"></ul>
+                    <ul id="vehicle-list" class="vehicle-list" aria-label="Пользователи на карте"></ul>
 
-                <p class="panel-hint">
-                    Точки приходят от пользователей, пока у них включена трансляция геопозиции.
-                </p>
+                    <p class="panel-hint">
+                        Водители видны всем, пассажиры — только водителям.
+                    </p>
+                </section>
             </aside>
 
             <div
@@ -105,22 +134,10 @@
         </footer>
     </main>
 
-    <button
-        id="support-button"
-        class="support-button"
-        type="button"
-        aria-haspopup="dialog"
-        aria-controls="support-dialog"
-        aria-expanded="false"
-    >
-        <span class="support-button-icon" aria-hidden="true">?</span>
-        <span>Поддержка</span>
-    </button>
-
     <dialog id="support-dialog" class="support-dialog" aria-labelledby="support-title">
         <div class="support-dialog-header">
             <div>
-                <p class="eyebrow">ЦЕНТР ПОМОЩИ</p>
+                <p class="panel-label">Помощь</p>
                 <h2 id="support-title">Чем помочь?</h2>
             </div>
             <button id="support-close" class="support-close" type="button" aria-label="Закрыть окно">&times;</button>

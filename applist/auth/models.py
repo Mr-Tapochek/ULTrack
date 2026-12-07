@@ -9,6 +9,8 @@ ROLE_CHOICES = [
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='passenger', verbose_name='Роль')
+    gps_allow = models.BooleanField(default=False, verbose_name='Разрешение')
+    session_key = models.CharField(max_length=40, null=True, blank=True)
     route_number = models.CharField(
         max_length=20,
         blank=True,

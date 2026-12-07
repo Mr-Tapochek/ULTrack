@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-
 from .models import Profile
 
 
@@ -20,7 +19,11 @@ class UserRegisterForm(UserCreationForm):
             'autocomplete': 'off',
         }),
     )
-
+    gps_allow = forms.BooleanField(
+        label='Я согласен с условиями обработки персональных данных',
+        required=True,
+        error_messages={'required': 'Пожалуйста, подтвердите согласие.'}
+    )
     class Meta:
         model = User
         fields = ['username', 'email', 'password1', 'password2', 'role']
@@ -46,5 +49,6 @@ class UserRegisterForm(UserCreationForm):
                 user=user,
                 role=self.cleaned_data['role'],
                 route_number=self.cleaned_data.get('route_number', ''),
+                gps_allow=self.cleaned_data['gps_allow'],
             )
         return user
