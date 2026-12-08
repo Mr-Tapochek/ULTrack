@@ -308,3 +308,119 @@ class PositionListTests(TestCase):
         response = self.client.post("/api/positions/", data={})
 
         self.assertEqual(response.status_code, 405)
+
+
+class VisibilityUpdateTests(TestCase):
+    def test_passenger_can_enable_and_disable_sharing(self):
+        user = make_passenger("passenger1")
+        self.client.force_login(user)
+
+        enabled = post_json(self.client, "/api/visibility/", {"shared": True})
+        self.assertEqual(enabled.status_code, 200)
+        self.assertTrue(enabled.json()["shared"])
+        self.assertTrue(Profile.objects.get(user=user).share_position)
+
+        disabled = post_json(self.client, "/api/visibility/", {"shared": False})
+        self.assertEqual(disabled.status_code, 200)
+        self.assertFalse(disabled.json()["shared"])
+        self.assertFalse(Profile.objects.get(user=user).share_position)
+
+    def test_anonymous_cannot_change_visibility(self):
+        response = post_json(self.client, "/api/visibility/", {"shared": True})
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Profile.objects.exists())
+
+    def test_driver_cannot_change_visibility(self):
+        user = make_driver("driver1", "12А")
+        self.client.force_login(user)
+
+        response = post_json(self.client, "/api/visibility/", {"shared": True})
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Profile.objects.get(user=user).share_position)
+
+    def test_invalid_body_is_rejected(self):
+        user = make_passenger("passenger1")
+        self.client.force_login(user)
+
+        cases = ["not json", {}, {"shared": "yes"}, {"shared": 1}]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                data = payload if isinstance(payload, str) else json.dumps(payload)
+                response = self.client.post(
+                    "/api/visibility/",
+                    data=data,
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, 400)
+
+        self.assertFalse(Profile.objects.get(user=user).share_position)
+
+    def test_visibility_rejects_get(self):
+        response = self.client.get("/api/visibility/")
+
+        self.assertEqual(response.status_code, 405)
+
+
+class SharedPassengerVisibilityTests(TestCase):
+    def make_shared_passenger(self, username="passenger_shared", shared=True):
+        user = make_passenger(username)
+        Profile.objects.filter(user=user).update(share_position=shared)
+        return user
+
+    def test_shared_passenger_visible_to_anonymous_guest(self):
+        user = self.make_shared_passenger()
+        point = VehiclePosition.objects.create(user=user, lat=54.31, lon=48.40, accuracy=15)
+
+        payload = self.client.get("/api/positions/").json()
+
+        ids = [item["id"] for item in payload["positions"]]
+        self.assertEqual(ids, [point.id])
+        item = payload["positions"][0]
+        self.assertTrue(item["is_shared"])
+        self.assertFalse(item["is_driver"])
+        self.assertEqual(item["route_number"], "")
+        self.assertEqual(item["label"], "Пассажир passenger_shared")
+
+    def test_shared_passenger_visible_to_driver_and_passenger(self):
+        shared = self.make_shared_passenger()
+        viewer_driver = make_driver("driver_viewer", "1")
+        viewer_passenger = make_passenger("passenger_viewer")
+        point = VehiclePosition.objects.create(user=shared, lat=54.31, lon=48.40, accuracy=15)
+
+        self.client.force_login(viewer_driver)
+        self.assertIn(point.id, [item["id"] for item in self.client.get("/api/positions/").json()["positions"]])
+
+        self.client.force_login(viewer_passenger)
+        self.assertIn(point.id, [item["id"] for item in self.client.get("/api/positions/").json()["positions"]])
+
+    def test_unshared_passenger_stays_hidden_for_guest_and_passenger(self):
+        user = self.make_shared_passenger(shared=False)
+        VehiclePosition.objects.create(user=user, lat=54.31, lon=48.40, accuracy=15)
+
+        self.assertEqual(self.client.get("/api/positions/").json()["positions"], [])
+
+        self.client.force_login(make_passenger("passenger_viewer"))
+        self.assertEqual(self.client.get("/api/positions/").json()["positions"], [])
+
+    def test_share_flag_follows_profile_not_position_age(self):
+        # Переключение профиля сразу меняет видимость свежей точки.
+        user = self.make_shared_passenger()
+        VehiclePosition.objects.create(user=user, lat=54.31, lon=48.40, accuracy=15)
+        self.assertEqual(len(self.client.get("/api/positions/").json()["positions"]), 1)
+
+        Profile.objects.filter(user=user).update(share_position=False)
+        self.assertEqual(self.client.get("/api/positions/").json()["positions"], [])
+
+    def test_map_page_shows_share_toggle_only_for_passenger(self):
+        passenger = make_passenger("passenger1")
+        self.client.force_login(passenger)
+        self.assertContains(self.client.get("/"), 'id="share-toggle"')
+
+        self.client.logout()
+        self.assertNotContains(self.client.get("/"), 'id="share-toggle"')
+
+        driver = make_driver("driver1", "12А")
+        self.client.force_login(driver)
+        self.assertNotContains(self.client.get("/"), 'id="share-toggle"')

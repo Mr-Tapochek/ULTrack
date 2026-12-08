@@ -128,13 +128,48 @@ def position_receive(request):
     )
 
 
+@require_POST
+def visibility_update(request):
+    """Пассажир включает или выключает видимость своей точки для всех.
+
+    Состояние хранится в профиле, поэтому сохраняется между сеансами и
+    действует, когда пассажир включил трансляцию. Водитель виден всем без
+    переключателя, а точка гостя по-прежнему видна только ему самому.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"error": "Войдите, чтобы изменить видимость своей точки."},
+            status=403,
+        )
+
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "passenger":
+        return JsonResponse(
+            {"error": "Переключатель доступен только пассажирам."},
+            status=403,
+        )
+
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Ожидался JSON-объект."}, status=400)
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("shared"), bool):
+        return JsonResponse({"error": "Нужно булево значение shared."}, status=400)
+
+    profile.share_position = payload["shared"]
+    profile.save(update_fields=["share_position"])
+    return JsonResponse({"shared": profile.share_position})
+
+
 @require_GET
 def position_list(request):
     """Отдаёт свежие точки по роли смотрящего.
 
     Водитель видит всех зарегистрированных пользователей (водителей и
-    пассажиров). Остальные — только водителей. Своя точка видна автору,
-    а анонимные гости по-прежнему скрыты от всех, кроме себя.
+    пассажиров). Остальные — только водителей и пассажиров, которые сами
+    разрешили показывать свою точку. Своя точка видна автору, а анонимные
+    гости по-прежнему скрыты от всех, кроме себя.
     """
     cutoff = timezone.now() - timedelta(seconds=POSITION_TTL_SECONDS)
     fresh = (
@@ -154,6 +189,7 @@ def position_list(request):
 
         profile = _profile(position)
         is_driver = bool(profile and profile.role == "driver")
+        is_shared = bool(profile and not is_driver and profile.share_position)
 
         # Своя точка нужна автору, чтобы видеть результат своей трансляции.
         if is_own:
@@ -161,11 +197,11 @@ def position_list(request):
         # Водителю видны все пользователи с учётной записью.
         elif viewer_is_driver and position.user_id:
             pass
-        # Пассажирам и гостям показываем только водителей.
-        elif is_driver:
+        # Водителей и пассажиров с включённым показом видят все.
+        elif is_driver or is_shared:
             pass
         else:
-            # Пассажиры для пассажиров и анонимные гости для всех — скрыты.
+            # Пассажиры без разрешения и анонимные гости — скрыты от других.
             continue
 
         positions.append(
@@ -179,6 +215,7 @@ def position_list(request):
                 "updated_at": position.updated_at.isoformat(),
                 "is_own": is_own,
                 "is_driver": is_driver,
+                "is_shared": is_shared,
             }
         )
 

@@ -66,8 +66,8 @@
   <text class="body" x="1850" y="864">map.js каждые 5 секунд: GET /api/positions/ (cache: no-store)</text>
   <text class="small" x="1850" y="912">position_list(): только точки не старше 30 секунд (TTL)</text>
   <text class="small" x="1850" y="950">Водитель видит всех авторизованных пользователей и себя</text>
-  <text class="small" x="1850" y="988">Пассажир и гость видят только водителей и себя</text>
-  <text class="small" x="1850" y="1026">Чужие гостевые точки не показываются никому</text>
+  <text class="small" x="1850" y="988">Все видят водителей и пассажиров с «Разрешить видеть Вас»</text>
+  <text class="small" x="1850" y="1026">Гостевые точки видны только автору; пассажир без показа — водителю</text>
   <text class="small" x="1850" y="1064">Ответ JSON → маркеры Leaflet, список и счётчик на карте</text>
   <text class="small" x="1850" y="1102">Нет обновлений 30 с — точка исчезает; история пути не хранится</text>
 
@@ -95,7 +95,7 @@
 
   <rect class="row" x="130" y="1722" width="1670" height="72"/>
   <text class="code" x="154" y="1752">main/urls.py</text>
-  <text class="small" x="154" y="1782">Маршруты карты: /, /api/positions/, /api/positions/send/.</text>
+  <text class="small" x="154" y="1782">Маршруты карты: /, /api/positions/, /api/positions/send/, /api/visibility/.</text>
 
   <rect class="row" x="130" y="1806" width="1670" height="72"/>
   <text class="code" x="154" y="1836">main/views.py</text>
@@ -123,7 +123,7 @@
 
   <rect class="row" x="130" y="2310" width="1670" height="72"/>
   <text class="code" x="154" y="2340">auth/models.py</text>
-  <text class="small" x="154" y="2370">Profile: роль (водитель/пассажир) и номер маршрута; связь 1:1 с User.</text>
+  <text class="small" x="154" y="2370">Profile: роль, номер маршрута и флаг «видеть меня всем»; связь 1:1 с User.</text>
 
   <!-- Right column -->
   <rect class="row" x="1820" y="1386" width="1670" height="72"/>
@@ -205,7 +205,7 @@
 
   <!-- ================= FOOTER ================= -->
   <rect class="box gold" x="90" y="2940" width="3420" height="170"/>
-  <text class="small" x="130" y="2988">• Передавать координаты может любой пользователь и гость; различается только видимость: водители видны всем, пассажиры — только водителям.</text>
+  <text class="small" x="130" y="2988">• Передавать координаты может любой пользователь и гость; водители видны всем, пассажир — всем после «Разрешить другим пользователям видеть Вас» (оранжевая точка), гость — только себе.</text>
   <text class="small" x="130" y="3024">• В SQLite хранится одна последняя точка на передатчика; точка старше 30 секунд не выдаётся; история пути не хранится.</text>
   <text class="small" x="130" y="3060">• JavaScript и Python не связаны напрямую — только HTTPS/JSON через описанный API.</text>
 </svg>
