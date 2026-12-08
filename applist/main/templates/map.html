@@ -117,9 +117,9 @@
 
                     <ul id="vehicle-list" class="vehicle-list" aria-label="Пользователи на карте"></ul>
 
-                    <p class="panel-hint">
+                    <!-- <p class="panel-hint">
                         Водители видны всем, пассажиры — только водителям.
-                    </p>
+                    </p> -->
                 </section>
             </aside>
 
@@ -178,10 +178,10 @@
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                <span class="support-option-icon" aria-hidden="true">&#8599;</span>
+                <span class="support-option-icon" aria-hidden="true">04</span>
                 <span>
                     <strong>Ошибка на карте?</strong>
-                    <span>Сообщить об ошибке в OpenStreetMap</span>
+                    <span>Сообщить об ошибке в OpenStreetMap.</span>
                 </span>
             </a>
         </div>
@@ -194,6 +194,40 @@
         crossorigin=""
         defer
     ></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const supportDialog = document.getElementById('support-dialog');
+            const supportButton = document.getElementById('support-button');
+            const supportClose = document.getElementById('support-close');
+
+            if (supportDialog && supportButton && supportClose) {
+                
+                supportButton.addEventListener('click', () => {
+                    supportDialog.showModal();
+                    document.body.style.overflow = 'hidden';
+                });
+
+                supportClose.addEventListener('click', () => {
+                    supportDialog.close();
+                    document.body.style.overflow = '';
+                });
+
+                supportDialog.addEventListener('click', (e) => {
+                    const rect = supportDialog.getBoundingClientRect();
+                    const isInDialog = (rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+                                        rect.left <= e.clientX && e.clientX <= rect.left + rect.width);
+                    if (!isInDialog) {
+                        supportDialog.close();
+                        document.body.style.overflow = '';
+                    }
+                });
+
+                supportDialog.addEventListener('close', () => {
+                    document.body.style.overflow = '';
+                });
+            }
+        });
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const splash = document.getElementById('splash-screen');

@@ -624,7 +624,7 @@ a:hover {
 }
 
 .support-dialog::backdrop {
-    background: rgb(23 21 15 / 45%);
+    background: rgb(0 0 0 / 50%);
 }
 
 .support-dialog-header {
@@ -654,7 +654,7 @@ a:hover {
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1;
     cursor: pointer;
 }
@@ -866,4 +866,890 @@ html.splash-active, body.splash-active {
 #splash-screen.fade-out {
     opacity: 0;
     pointer-events: none;
+}
+
+
+
+
+
+.support-dialog {
+    background-color: #fbfaf6 !important; 
+    color: #17150f !important; 
+    border: 1px solid #e2e6ee !important;
+}
+
+.support-dialog-header h2,
+.support-option h3,
+.support-option strong {
+    color: #17150f !important;
+}
+
+.support-dialog-header,
+.support-option {
+    border-color: #e2e6ee !important;
+}
+
+.support-intro,
+.support-option p,
+.support-option-link > span:last-child > span,
+.support-note,
+.support-option-icon {
+    color: #766f60 !important;
+}
+
+.support-close {
+    color: #4a4538 !important;
+    border-color: #e2e6ee !important;
+}
+
+.support-close:hover {
+    background-color: #f3f0e9 !important;
+}
+
+
+@media (prefers-color-scheme: dark) {
+    .support-dialog {
+        background-color: #1a1d24 !important;
+        color: #ffffff !important;
+        border: 1px solid #2a2d34 !important;
+    }
+
+    .support-dialog-header h2,
+    .support-option h3,
+    .support-option strong {
+        color: #ffffff !important;
+    }
+
+    .support-dialog-header,
+    .support-option {
+        border-color: #1a1d24 !important;
+    }
+
+    .support-intro,
+    .support-option p,
+    .support-option-link > span:last-child > span,
+    .support-note,
+    .support-option-icon {
+        color: #999 !important;
+    }
+
+    .support-close {
+        color: #ffffff !important;
+        border-color: #1a1d24 !important;
+    }
+
+    .support-close:hover {
+        background-color: #1a1d24 !important;
+    }
+    
+    .support-dialog::backdrop {
+        background: #1a1d2477 !important; 
+    }
+}
+
+
+
+
+
+
+
+
+
+.broadcast-panel {
+    background-color: #ffffff !important;
+    color: #17150f !important;
+    border: 1px solid #e2e6ee !important;
+    border-radius: 16px !important; 
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+
+.broadcast-panel .panel-label,
+.broadcast-note,
+.broadcast-route {
+    color: #766f60 !important;
+}
+
+.broadcast-status {
+    color: #17150f !important;
+}
+
+.broadcast-route strong {
+    color: #17150f !important;
+}
+
+.broadcast-button {
+    background-color: #2563eb !important; 
+    color: #ffffff !important;
+    border: none !important;
+}
+
+.broadcast-button:hover {
+    background-color: #1d4ed8 !important;
+}
+
+
+.broadcast-button.broadcast-button--active {
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+.broadcast-button.broadcast-button--active::before {
+    background: #ffffff !important;
+}
+
+
+
+@media (prefers-color-scheme: dark) {
+    .broadcast-panel {
+        background-color: #1a1d24 !important;
+        color: #ffffff !important;
+        border: 1px solid #2a2d34 !important;
+    }
+
+    .broadcast-panel .panel-label,
+    .broadcast-note,
+    .broadcast-route {
+        color: #ccc !important; 
+    }
+
+    .broadcast-status {
+        color: #ffffff !important;
+    }
+
+    .broadcast-route strong {
+        color: #ffffff !important;
+    }
+
+    .broadcast-button {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+    }
+
+    .broadcast-button:hover {
+        background-color: #1d4ed8 !important;
+    }
+
+    .broadcast-button.broadcast-button--active {
+        background-color: #dc2626 !important;
+    }
+}
+
+
+
+.leaflet-control-attribution {
+    display: none !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+.leaflet-top.leaflet-left {
+    left: auto !important;
+    right: 16px !important; 
+    top: 50% !important;
+    transform: translateY(-50%);
+}
+
+
+.leaflet-control-zoom {
+    border: none !important;     
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.1) !important; 
+    border-radius: 10px !important; 
+    overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+    background-color: #ffffff !important;
+    color: #1a1d24 !important;
+    width: 40px !important;       
+    height: 40px !important;
+    line-height: 40px !important;
+    font-size: 20px !important;
+}
+
+.leaflet-control-zoom a:hover {
+    background-color: #f2f5f9 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    .leaflet-control-zoom a {
+        background-color: #1a1d24 !important;
+        color: #ffffff !important;
+    }
+    .leaflet-control-zoom a:hover {
+        background-color: #2a2d34 !important;
+    }
+}
+
+
+
+
+
+
+
+
+body.map-page {
+    margin: 0;
+    padding: 0;
+    overflow: hidden; 
+    height: 100vh;
+    height: 100dvh;
+}
+
+.map-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1;
+}
+
+.appbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0);
+}
+
+/* @media (prefers-color-scheme: dark) {
+    .appbar {
+        background: rgba(26, 29, 36, 0.9);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+} */
+
+
+
+/* =========================================
+   НИЖНЯЯ ПАНЕЛЬ ПОВЕРХ КАРТЫ
+   ========================================= */
+
+/* 1. Вытаскиваем боковую панель и делаем её плавающей снизу */
+.side-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999; /* Поверх карты */
+    max-height: 45vh; /* Чтобы не закрывала всю карту, занимает не больше 45% высоты */
+    background: var(--surface); /* Фон панели */
+    border-top-left-radius: 20px; /* Скругляем верхние углы */
+    border-top-right-radius: 20px;
+    padding: 16px;
+    overflow-y: auto; /* Если контента много, будет скроллиться */
+    border-right: none;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1); /* Тень вверх */
+}
+
+/* 2. Темная тема для нижней панели */
+@media (prefers-color-scheme: dark) {
+    .side-panel {
+        background: #1a1d24; /* Темный фон, как у карточек */
+        border-top: 1px solid #2a2d34;
+    }
+}
+
+/* 3. Прячем футер (он теперь не нужен на экране, чтобы не мешать) */
+.page-footer {
+    display: none !important;
+}
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 900px) {
+    .appbar-titles {
+        display: none !important;
+    }
+    .appbar {
+        flex-wrap: nowrap !important;
+    }
+}
+
+@media (max-width: 560px) {
+    .header-actions {
+        width: auto !important; 
+        justify-content: flex-end !important;
+    }
+}
+
+
+
+
+
+
+.wordmark-mark {
+    display: none !important;
+}
+
+.appbar {
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+.appbar .muted {
+    display: none !important;
+}
+
+.appbar .login-link {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+.appbar .login-link:hover {
+    background-color: #1d4ed8 !important;
+}
+
+.appbar .support-button {
+    background-color: #1a1d24 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+.appbar .support-button:hover {
+    background-color: #2a2d34 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    .appbar .support-button {
+        background-color: #1a1d24 !important;
+    }
+    .appbar .support-button:hover {
+        background-color: #2a2d34 !important;
+    }
+    
+    .appbar .support-button-icon {
+        color: #ffffff !important; 
+    }
+}
+
+
+.appbar .wordmark {
+    border: none !important;
+    padding: 8px 24px !important; 
+    border-radius: 8px !important;
+    color: #1a1d24 !important;
+    font-weight: 700 !important;
+    background: radial-gradient(ellipse at center, #ffffff99 30%, rgba(255, 255, 255, 0) 80%) !important;
+    text-shadow: none !important;
+}
+
+.appbar-titles {
+    border-left: none !important;
+    box-shadow: none !important;
+    
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    
+    padding: 6px 16px !important;
+    border-radius: 8px !important;
+    
+    margin-left: 16px !important; 
+}
+
+.appbar-titles h1,
+.appbar-meta {
+    color: #fffe !important; 
+    text-shadow: none !important;
+}
+
+.appbar-titles h1 {
+    font-size: 16px !important; 
+    margin-bottom: 2px !important;
+}
+.appbar-meta {
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+}
+
+.appbar-titles h1 {
+    color: #1a1d24ee !important; 
+}
+
+
+
+
+@media (prefers-color-scheme: light) {
+    .appbar-titles {
+        background-color: rgba(255, 255, 255, 0.85) !important;
+    }
+    
+    .appbar-titles h1 {
+        color: #17150f !important;
+    }
+    
+    .appbar-meta {
+        color: #555555 !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .appbar-titles {
+        background-color: rgba(0, 0, 0, 0.5) !important;
+    }
+    
+    .appbar-titles h1 {
+        color: #ffffff !important;
+    }
+    
+    .appbar-meta {
+        color: #ccc !important;
+    }
+}
+
+
+
+@media (prefers-color-scheme: light) {
+    .appbar .support-button {
+        background-color: #ffffff !important;
+        color: #1a1d24 !important;           
+        border: 1px solid #e2e6ee !important;
+    }
+    
+    .appbar .support-button:hover {
+        background-color: #f2f5f9 !important;
+    }
+    
+    .appbar .support-button-icon {
+        color: #1a1d24 !important;       
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .appbar .support-button {
+        background-color: #1a1d24 !important;
+        color: #ffffff !important;            
+        border: 1px solid #2a2d34 !important;
+    }
+    
+    .appbar .support-button:hover {
+        background-color: #2c2c2e !important; 
+    }
+    
+    .appbar .support-button-icon {
+        color: #ffffff !important;
+    }
+}
+
+
+
+
+
+@media (max-width: 900px) {
+    .appbar .greeting {
+        display: none !important; 
+    }
+    
+    .appbar .account-summary {
+        display: flex !important;
+        align-items: center;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .appbar .greeting {
+        color: #ffffff !important;
+    }
+}
+
+
+@media (prefers-color-scheme: light) {
+    .appbar .role-badge {
+        background-color: #ffffff !important;
+        color: #1a1d24 !important;
+        border: 1px solid #e2e6ee !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .appbar .role-badge {
+        background-color: #1a1d24 !important;
+        color: #ffffff !important;
+        border: 1px solid #2a2d34 !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+    }
+}
+
+.appbar .logout-link {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+.appbar .logout-link:hover {
+    background-color: #1d4ed8 !important;
+}
+
+
+
+
+.broadcast-panel {
+    /* display: none; */
+    position: fixed !important;
+    bottom: 50px !important;
+    left: 50% !important; 
+    transform: translateX(-50%) !important;
+    
+    
+    width: calc(100% - 32px) !important; 
+    max-width: 400px !important; 
+    
+    z-index: 1000 !important;
+    margin: 0 !important;
+}
+
+
+
+
+
+
+
+
+/* =========================================
+   ВЫТАСКИВАЕМ ЭЛЕМЕНТЫ НАД БЛОКОМ ТРАНСЛЯЦИИ
+   ========================================= */
+
+/* 4. Делаем контейнер полностью прозрачным и выравниваем по центру снизу */
+.side-panel {
+    position: fixed !important;
+    bottom: 50px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100% - 32px) !important;
+    max-width: 400px !important;
+    background: transparent !important; /* Убираем темный фон */
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column-reverse !important; /* Ставим новые элементы СВЕРХУ трансляции */
+    gap: 10px !important; /* Отступ 10 пикселей */
+    pointer-events: none !important; /* Чтобы карта кликалась сквозь пустое место */
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+/* Включаем клики для самих блоков */
+.side-panel > * {
+    pointer-events: auto !important;
+}
+
+/* Оставляем блок трансляции как был, убираем фиксацию (он теперь в контейнере) */
+.broadcast-panel {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+/* Контейнер для текста и кнопки */
+.vehicles-panel {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important; /* Текст слева, кнопка справа */
+    align-items: flex-end !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+/* 2. Текст "Сейчас на карте" и "0 водителей" (в колонку слева) */
+.panel-heading {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    padding: 6px 12px !important;
+    background: rgba(0, 0, 0, 0.6) !important; /* Темная подложка для читаемости */
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+.panel-heading h2 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    color: #fff !important;
+    font-weight: 500 !important;
+}
+
+.panel-heading .count-badge {
+    font-size: 12px !important;
+    color: #ccc !important;
+}
+
+/* Добавляем слово "водителей" после цифры */
+.panel-heading .count-badge::after {
+    content: " водителей";
+}
+
+/* 3. Удаляем "Активных точек" */
+#map-status {
+    display: none !important;
+}
+
+/* Скрываем пустой список машин */
+.vehicle-list {
+    display: none !important;
+}
+
+/* 1. Кнопка "Обновить точки" (справа) */
+.refresh-button {
+    margin: 0 !important;
+    width: auto !important;
+    padding: 0 16px !important;
+    height: 36px !important;
+    font-size: 13px !important;
+    background: #2563eb !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+
+
+/* =========================================
+   ФИНАЛЬНЫЙ ФИКС: ТЕКСТ, ШИРИНА, КНОПКА И ФУТЕР
+   ========================================= */
+
+/* 1. Полностью убираем футер */
+.page-footer {
+    display: none !important;
+}
+
+/* 2. Делаем контейнер с информацией шире и красивее */
+.vehicles-panel {
+    width: 100% !important;
+    max-width: 450px !important; /* Увеличили ширину */
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 15px !important;
+}
+
+/* 3. Блок с текстом */
+.panel-heading {
+    background: rgba(0, 0, 0, 0.7) !important; /* Темная подложка */
+    padding: 10px 16px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    flex: 1 !important; /* Растягиваем на доступное место */
+}
+
+/* Выравниваем текст "Сейчас на карте" и цифру в одну строку */
+.panel-heading h2 {
+    display: inline !important; 
+    font-size: 14px !important;
+    color: #fff !important;
+    margin: 0 !important;
+}
+
+.panel-heading .count-badge {
+    display: inline !important;
+    font-size: 14px !important;
+    color: #fff !important;
+    margin-left: 5px !important;
+}
+
+/* Удаляем ебаную приписку "водителей" после цифры */
+.panel-heading .count-badge::after {
+    content: "" !important; 
+}
+
+/* Добавляем вторую строку "Водителей в пути: 0" */
+.panel-heading::after {
+    content: "Водителей в пути: 0";
+    font-size: 12px;
+    color: #aaa;
+    display: block;
+    margin-top: 2px;
+}
+
+/* 4. Кнопка "Обновить точки" меняет цвет от темы */
+@media (prefers-color-scheme: light) {
+    .refresh-button {
+        background-color: #000000 !important; /* Черная в светлой теме */
+        color: #ffffff !important;
+        border: none !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .refresh-button {
+        background-color: #ffffff !important; /* Белая в темной теме */
+        color: #000000 !important;
+        border: none !important;
+    }
+}
+
+
+
+
+
+
+/* =========================================
+   ФИНАЛЬНЫЙ ФИКС: ТЕКСТ, ШИРИНА, КНОПКА И ФУТЕР
+   ========================================= */
+
+/* 1. Поднимаем футер наверх (под хедер) и делаем его красивым */
+.page-footer {
+    display: flex !important;
+    position: fixed !important;
+    top: 70px !important; /* Чуть ниже хедера */
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100% - 32px) !important;
+    max-width: 400px !important;
+    background: rgba(0, 0, 0, 0.6) !important; /* Темная подложка */
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+    color: #ccc !important;
+    z-index: 998 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px !important;
+    text-align: center !important;
+    backdrop-filter: blur(4px) !important;
+    border: none !important;
+}
+.page-footer a {
+    color: #60a5fa !important; /* Светло-синяя ссылка */
+}
+
+/* 2. Возвращаем нормальный размер контейнера (как у блока трансляции) */
+.vehicles-panel {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+/* 3. Текст "Сейчас на карте: 0" в одну строку */
+.panel-heading {
+    display: block !important; /* Отменяем колонку */
+    background: rgba(0, 0, 0, 0.7) !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    flex: 1 !important; /* Растягиваем по доступному месту */
+}
+
+.panel-heading h2 {
+    display: inline !important;
+    font-size: 14px !important;
+    color: #fff !important;
+    margin: 0 !important;
+    font-weight: 600 !important;
+}
+.panel-heading h2::after {
+    content: ":" !important; /* Добавляем двоеточие */
+}
+
+.panel-heading .count-badge {
+    display: inline !important;
+    font-size: 14px !important;
+    color: #fff !important;
+    margin-left: 4px !important;
+}
+
+/* Вторая строка "Водителей в пути: 0" */
+.panel-heading::after {
+    content: "Водителей в пути: 0" !important;
+    display: block !important;
+    font-size: 12px !important;
+    color: #aaa !important;
+    margin-top: 4px !important;
+}
+
+/* 4. Кнопка "Обновить точки" - меняем цвета местами */
+/* В СВЕТЛОЙ теме - белая с темным текстом */
+@media (prefers-color-scheme: light) {
+    .refresh-button {
+        background-color: #ffffff !important; 
+        color: #000000 !important;
+        border: 1px solid #ccc !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        border-radius: 8px !important;
+    }
+}
+
+/* В ТЕМНОЙ теме - темная с белым текстом */
+@media (prefers-color-scheme: dark) {
+    .refresh-button {
+        background-color: #1a1d24 !important; 
+        color: #ffffff !important;
+        border: 1px solid #3a3a3c !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        border-radius: 8px !important;
+    }
+}
+
+
+
+/* =========================================
+   СВЕТЛАЯ ТЕМА ДЛЯ ПЛАВАЮЩИХ БЛОКОВ
+   ========================================= */
+
+@media (prefers-color-scheme: light) {
+    
+    /* 1. Футер наверху (точность GPS) */
+    .page-footer {
+        background: rgba(255, 255, 255, 0.9) !important; /* Белый фон */
+        color: #555555 !important; /* Темно-серый текст */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important; /* Легкая тень */
+        border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    }
+    
+    .page-footer a {
+        color: #2563eb !important; /* Синяя ссылка */
+    }
+
+    /* 2. Блок "Сейчас на карте" (снизу) */
+    .panel-heading {
+        background: rgba(255, 255, 255, 0.9) !important; /* Белый фон */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important; /* Легкая тень */
+        border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    }
+    
+    .panel-heading h2,
+    .panel-heading .count-badge {
+        color: #17150f !important; /* Темный текст для заголовка и цифры */
+    }
+    
+    .panel-heading::after {
+        color: #666666 !important; /* Серый текст для "Водителей в пути" */
+    }
 }
