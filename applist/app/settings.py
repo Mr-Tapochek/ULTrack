@@ -33,7 +33,7 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # По умолчанию принимаем локальные адреса и бесплатный домен PythonAnywhere.
 # Для локального LAN/HTTPS или туннеля скрипты сами задают DJANGO_ALLOWED_HOSTS="*".

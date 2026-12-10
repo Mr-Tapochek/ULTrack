@@ -14,6 +14,7 @@ class UserRegisterFormTests(TestCase):
                 "password1": "complex-pass-123",
                 "password2": "complex-pass-123",
                 "role": "driver",
+                "gps_allow": True,
                 "route_number": "12А",
             }
         )
@@ -32,6 +33,7 @@ class UserRegisterFormTests(TestCase):
                 "password1": "complex-pass-123",
                 "password2": "complex-pass-123",
                 "role": "driver",
+                "gps_allow": True,
                 "route_number": "   ",
             }
         )
@@ -48,6 +50,7 @@ class UserRegisterFormTests(TestCase):
                 "password1": "complex-pass-123",
                 "password2": "complex-pass-123",
                 "role": "passenger",
+                "gps_allow": True,
                 "route_number": "12А",
             }
         )
@@ -66,6 +69,7 @@ class UserRegisterFormTests(TestCase):
                 "password1": "complex-pass-123",
                 "password2": "complex-pass-123",
                 "role": "driver",
+                "gps_allow": True,
                 "route_number": "  27Б  ",
             }
         )

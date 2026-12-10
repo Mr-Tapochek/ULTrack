@@ -43,6 +43,7 @@
 
     const positionsUrl = mapElement.dataset.positionsUrl;
     const sendUrl = mapElement.dataset.sendUrl;
+    const visibilityUrl = mapElement.dataset.visibilityUrl;
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     const csrfToken = csrfMeta ? csrfMeta.content : "";
 
@@ -200,6 +201,20 @@
         });
     }
 
+    function createSharedPassengerIcon() {
+        // Пассажир с включённым показом — маленькая оранжевая точка без подписи.
+        const dot = document.createElement("span");
+        dot.className = "shared-marker-dot";
+        dot.setAttribute("aria-hidden", "true");
+
+        return L.divIcon({
+            className: "shared-marker-icon",
+            html: dot,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+        });
+    }
+
     // --- Popups ---------------------------------------------------------
     function createLivePopup(position) {
         const content = document.createElement("div");
@@ -262,11 +277,14 @@
             const id = `live-${position.id}`;
             visibleIds.add(id);
             const latlng = [Number(position.lat), Number(position.lon)];
-            // Метку с номером маршрута получают только водители. Пассажиры
-            // приходят в ответе водителю и рисуются подписью с именем.
+            // Метку с номером маршрута получают только водители. Пассажир,
+            // разрешивший показ всем, рисуется маленькой оранжевой точкой,
+            // остальные передатчики — подписью с именем.
             const icon = position.is_driver && position.route_number
                 ? createRouteIcon(position.route_number)
-                : createLiveIcon(position.label);
+                : position.is_shared
+                    ? createSharedPassengerIcon()
+                    : createLiveIcon(position.label);
             let marker = liveMarkersById.get(id);
 
             if (!marker) {
@@ -518,6 +536,51 @@
                 stopBroadcast();
             } else {
                 startBroadcast();
+            }
+        });
+    }
+
+    // --- Passenger share switch ------------------------------------------
+    const shareToggle = document.querySelector("#share-toggle");
+
+    async function saveSharedPosition(shared) {
+        const response = await fetch(visibilityUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+                "X-CSRFToken": csrfToken,
+            },
+            body: JSON.stringify({ shared }),
+            cache: "no-store",
+        });
+
+        if (!response.ok) {
+            throw new Error(`Сервер ответил HTTP ${response.status}`);
+        }
+
+        return response.json();
+    }
+
+    if (shareToggle && visibilityUrl) {
+        shareToggle.addEventListener("change", async () => {
+            const requested = shareToggle.checked;
+            shareToggle.disabled = true;
+
+            try {
+                const payload = await saveSharedPosition(requested);
+                shareToggle.checked = Boolean(payload.shared);
+                // Видимость меняется на сервере: сразу обновляем метки.
+                loadLivePositions();
+            } catch (error) {
+                console.error("Не удалось изменить видимость своей точки:", error);
+                shareToggle.checked = !requested;
+                setStatus(
+                    "Не удалось изменить видимость точки. Проверьте соединение и попробуйте ещё раз.",
+                    "error",
+                );
+            } finally {
+                shareToggle.disabled = false;
             }
         });
     }

@@ -18,6 +18,11 @@ class Profile(models.Model):
         verbose_name='Номер маршрута',
         help_text='Указывается при регистрации водителя и виден пассажирам на карте.',
     )
+    share_position = models.BooleanField(
+        default=False,
+        verbose_name='Разрешить другим пользователям видеть Вас',
+        help_text='Пассажир включает показ своей точки всем пользователям карты.',
+    )
 
     def __str__(self):
         return f'{self.user.username} - {self.user.profile.role}'

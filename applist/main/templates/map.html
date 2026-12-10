@@ -33,7 +33,7 @@
     <main class="app-shell">
         <header class="appbar">
             <div class="appbar-identity">
-                <span class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span>УлТрек</span>
+                <span class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span>УЛТРЕК</span>
                 <div class="appbar-titles">
                     <h1>Маршрутки на карте</h1>
                     <p class="appbar-meta">Ульяновск · точки появляются, пока включена трансляция геопозиции</p>
@@ -95,6 +95,21 @@
                     <button id="broadcast-toggle" class="btn btn-signal broadcast-button" type="button" aria-pressed="false">
                         Начать трансляцию
                     </button>
+                    {% if user.is_authenticated and user.profile.role == 'passenger' %}
+                        <label class="share-option">
+                            <input
+                                id="share-toggle"
+                                type="checkbox"
+                                role="switch"
+                                aria-label="Разрешить другим пользователям видеть Вас"
+                                {% if user.profile.share_position %}checked{% endif %}
+                            >
+                            <span>Разрешить другим пользователям видеть Вас</span>
+                        </label>
+                        <p class="share-note">
+                            Когда включено и идёт трансляция, Ваша точка видна всем как оранжевая метка.
+                        </p>
+                    {% endif %}
                     <p class="broadcast-note">
                         Координаты уходят каждые 5 секунд и исчезают с карты через 30 секунд
                         после остановки. Браузер спросит разрешение на геолокацию.
@@ -117,9 +132,23 @@
 
                     <ul id="vehicle-list" class="vehicle-list" aria-label="Пользователи на карте"></ul>
 
+
+
+
+
+
                     <!-- <p class="panel-hint">
                         Водители видны всем, пассажиры — только водителям.
                     </p> -->
+                    <p class="panel-hint">
+                        Водители видны всем. Пассажир виден всем, если включил
+                        «Разрешить другим пользователям видеть Вас»; гости — только себе.
+                    </p>
+
+
+
+
+
                 </section>
             </aside>
 
@@ -128,6 +157,7 @@
                 class="map-canvas"
                 data-positions-url="{% url 'position_list' %}"
                 data-send-url="{% url 'position_receive' %}"
+                data-visibility-url="{% url 'visibility_update' %}"
                 role="region"
                 aria-label="Интерактивная карта Ульяновска"
             ></div>
@@ -155,7 +185,7 @@
                 <span class="support-option-icon" aria-hidden="true">01</span>
                 <div>
                     <h3>Метки на карте</h3>
-                    <p>Водители видны всем пользователям, а водители видят и пассажиров. Точка появляется, когда включена трансляция геопозиции.</p>
+                    <p>Водители видны всем пользователям, а водители видят и пассажиров. Пассажир может разрешить всем видеть себя — его точка показывается оранжевой. Точка появляется, когда включена трансляция геопозиции.</p>
                 </div>
             </article>
             <article class="support-option">
