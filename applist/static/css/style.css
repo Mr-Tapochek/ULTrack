@@ -168,6 +168,32 @@ p:has(> input[type="checkbox"]) input[type="checkbox"] {
     accent-color: var(--ink);
 }
 
+.consent-details {
+    margin: -4px 0 16px;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.consent-details summary {
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.consent-text {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+}
+
+.consent-text p:last-child {
+    margin-bottom: 0;
+}
+
 /* Role radios: two plates, the chosen one gets the ink edge.
    Django 6 renders them as divs, not ul/li. */
 #id_role {

@@ -1116,20 +1116,6 @@ html.splash-active, body.splash-active {
 
 
 
-.leaflet-control-attribution {
-    display: none !important;
-}
-
-
-
-
-
-
-
-
-
-
-
 .leaflet-top.leaflet-left {
     left: auto !important;
     right: 16px !important; 

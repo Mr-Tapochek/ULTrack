@@ -80,6 +80,23 @@ class UserRegisterFormTests(TestCase):
 
 
 class RegisterPageTests(TestCase):
+    def test_registration_displays_expandable_consent(self):
+        response = self.client.get('/auth/register/')
+        self.assertContains(response, '<details class="consent-details">')
+        self.assertContains(response, 'Прочитать согласие на обработку персональных данных')
+        self.assertContains(response, 'Пароль хранится в виде хеша')
+        self.assertContains(response, 'Начать трансляцию')
+        self.assertContains(response, 'id="id_gps_allow"')
+
+    def test_registration_requires_consent(self):
+        form = UserRegisterForm(data={
+            'username': 'passenger2', 'email': 'passenger2@example.com',
+            'password1': 'complex-pass-123', 'password2': 'complex-pass-123',
+            'role': 'passenger',
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('gps_allow', form.errors)
+
     def test_register_page_contains_route_number_field(self):
         response = self.client.get("/auth/register/")
 
