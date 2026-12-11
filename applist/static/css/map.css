@@ -1499,7 +1499,7 @@ body.map-page {
 /* 4. Делаем контейнер полностью прозрачным и выравниваем по центру снизу */
 .side-panel {
     position: fixed !important;
-    bottom: 50px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: calc(100% - 32px) !important;
@@ -1816,5 +1816,18 @@ body.map-page {
     
     .panel-heading::after {
         color: #666666 !important; /* Серый текст для "Водителей в пути" */
+    }
+}
+
+@media (max-width: 760px) {
+    .broadcast-panel {
+        gap: 7px;
+        padding: 10px 12px;
+        max-height: 36dvh;
+        overflow-y: auto;
+    }
+
+    .broadcast-status {
+        min-height: 0;
     }
 }
