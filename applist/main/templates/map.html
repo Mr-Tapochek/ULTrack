@@ -1,4 +1,4 @@
-{% load static %}
+{% load static l10n %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -50,6 +50,7 @@
                         </span>
                     </div>
                     <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm logout-link">Выйти</a>
+                    <a href="{% url 'agreement' %}" class="account-data-link">Данные</a>
                 {% else %}
                     <p class="muted">Вы не вошли</p>
                     <a href="{% url 'login' %}" class="btn btn-ghost btn-sm login-link">Войти</a>
@@ -85,31 +86,35 @@
         <section class="map-layout" aria-label="Карта и список точек">
             <aside class="side-panel">
                 <section class="broadcast-panel" aria-label="Трансляция моей геопозиции">
-                    <p class="panel-label">Трансляция</p>
-                    <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
-                        Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
-                    </p>
-                    {% if user.is_authenticated and user.profile.role == 'driver' and user.profile.route_number %}
-                        <p class="broadcast-route">Маршрут <strong>№ {{ user.profile.route_number }}</strong></p>
-                    {% endif %}
-                    <button id="broadcast-toggle" class="btn btn-signal broadcast-button" type="button" aria-pressed="false">
-                        Начать трансляцию
+                    <button id="broadcast-collapse" class="broadcast-collapse" type="button" aria-expanded="true" aria-controls="broadcast-content">
+                        <span id="broadcast-collapse-label">Трансляция: выключена</span><span class="broadcast-collapse-icon" aria-hidden="true">⌄</span>
                     </button>
-                    {% if user.is_authenticated and user.profile.role == 'passenger' %}
-                        <label class="share-option">
-                            <input
-                                id="share-toggle"
-                                type="checkbox"
-                                role="switch"
-                                aria-label="Разрешить другим пользователям видеть Вас"
-                                {% if user.profile.share_position %}checked{% endif %}
-                            >
-                            <span>Разрешить другим пользователям видеть Вас</span>
-                        </label>
-                        <p class="share-note">
-                            Когда включено и идёт трансляция, Ваша точка видна всем как оранжевая метка.
+                    <div id="broadcast-content" class="broadcast-content">
+                        <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
+                            Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
                         </p>
-                    {% endif %}
+                        {% if user.is_authenticated and user.profile.role == 'driver' and user.profile.route_number %}
+                            <p class="broadcast-route">Маршрут <strong>№ {{ user.profile.route_number }}</strong></p>
+                        {% endif %}
+                        <button id="broadcast-toggle" class="btn btn-signal broadcast-button" type="button" aria-pressed="false">
+                            Начать трансляцию
+                        </button>
+                        {% if user.is_authenticated and user.profile.role == 'passenger' %}
+                            <label class="share-option">
+                                <input
+                                    id="share-toggle"
+                                    type="checkbox"
+                                    role="switch"
+                                    aria-label="Разрешить другим пользователям видеть Вас"
+                                    {% if user.profile.share_position %}checked{% endif %}
+                                >
+                                <span>Разрешить другим пользователям видеть Вас</span>
+                            </label>
+                            <p class="share-note">
+                                Когда включено и идёт трансляция, Ваша точка видна всем как оранжевая метка.
+                            </p>
+                        {% endif %}
+                    </div>
                 </section>
 
                 <section class="vehicles-panel" aria-label="Точки на карте">
@@ -153,6 +158,7 @@
                 class="map-canvas"
                 data-positions-url="{% url 'position_list' %}"
                 data-send-url="{% url 'position_receive' %}"
+                data-broadcast-sender="{% if user.is_authenticated %}{{ user.pk|unlocalize }}{% else %}guest{% endif %}"
                 data-visibility-url="{% url 'visibility_update' %}"
                 role="region"
                 aria-label="Интерактивная карта Ульяновска"
@@ -212,6 +218,7 @@
             </a>
         </div>
         <p class="support-note">Координаты передаются только с вашего разрешения и только пока трансляция включена.</p>
+        <p class="support-note"><a href="{% url 'agreement' %}">Пользовательское соглашение и обработка данных</a></p>
     </dialog>
 
     <script

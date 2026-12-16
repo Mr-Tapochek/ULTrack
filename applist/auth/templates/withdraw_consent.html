@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Отзыв согласия — УЛТРЕК</title>
+</head>
+<body class="account-document-page">
+    <main class="container account-document">
+        <a href="{% url 'agreement' %}">Назад к соглашению</a>
+        <h1>Отзыв согласия и удаление аккаунта</h1>
+        <p>Аккаунт <strong>{{ user.username }}</strong>, его профиль и последняя сохранённая точка будут удалены из базы сайта. Это действие нельзя отменить.</p>
+        <p>Введите текущий пароль, чтобы подтвердить удаление.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="delete-account-button">Отозвать согласие и удалить аккаунт</button>
+        </form>
+    </main>
+</body>
+</html>

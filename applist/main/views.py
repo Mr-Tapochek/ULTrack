@@ -1,5 +1,6 @@
 import json
 from datetime import timedelta
+from math import isfinite
 
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -60,8 +61,7 @@ def _valid_coordinate(value, minimum, maximum):
     """Проверяет, что координата — число в допустимом диапазоне."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    value = float(value)
-    return value if minimum <= value <= maximum else None
+    return float(value) if minimum <= value <= maximum else None
 
 
 def _valid_accuracy(value):
@@ -69,8 +69,11 @@ def _valid_accuracy(value):
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    value = float(value)
-    return value if value >= 0 else None
+    try:
+        value = float(value)
+    except OverflowError:
+        return None
+    return value if isfinite(value) and value >= 0 else None
 
 
 @require_POST
@@ -81,9 +84,15 @@ def position_receive(request):
     Номер маршрута берётся из профиля водителя, а не из запроса: клиенту
     нельзя доверять данные, которые видят другие пользователи.
     """
+    expected_sender = request.headers.get("X-ULTrack-Sender")
+    if expected_sender is not None:
+        current_sender = str(request.user.pk) if request.user.is_authenticated else "guest"
+        if expected_sender != current_sender:
+            return JsonResponse({"error": "Сессия изменилась. Обновите карту."}, status=409)
+
     try:
         payload = json.loads(request.body.decode("utf-8") or "{}")
-    except (json.JSONDecodeError, UnicodeDecodeError):
+    except (ValueError, RecursionError):
         return JsonResponse({"error": "Ожидался JSON-объект."}, status=400)
 
     if not isinstance(payload, dict):

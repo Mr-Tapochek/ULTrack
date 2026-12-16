@@ -623,3 +623,51 @@ body.auth-page p:has(> input[type="checkbox"]) label {
         color: #17150f;
     }
 }
+
+.consent-text h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.account-document-page {
+    display: block;
+    overflow-y: auto;
+}
+
+.account-document {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.account-document h1 {
+    margin-top: 24px;
+}
+
+.account-document h2 {
+    margin-top: 28px;
+    font-size: 18px;
+}
+
+.account-document p {
+    color: var(--ink-2);
+}
+
+.account-notice {
+    padding: 12px;
+    border: 1px solid #8fd8ae;
+    border-radius: 8px;
+    background: #eff9f2;
+    color: #17683b !important;
+}
+
+.account-document .delete-account-button {
+    height: auto;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: #a8291d;
+    color: #fff;
+}
+
+.account-document .delete-account-button:hover {
+    background: #862017;
+}

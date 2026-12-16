@@ -23,6 +23,19 @@
         });
     }
 
+    const broadcastCollapseButton = document.querySelector("#broadcast-collapse");
+    const broadcastCollapseLabel = document.querySelector("#broadcast-collapse-label");
+    const broadcastContent = document.querySelector("#broadcast-content");
+
+    if (broadcastCollapseButton && broadcastContent) {
+        const setCollapsed = (collapsed) => {
+            broadcastContent.hidden = collapsed;
+            broadcastCollapseButton.setAttribute("aria-expanded", String(!collapsed));
+        };
+        setCollapsed(window.matchMedia("(max-width: 760px)").matches);
+        broadcastCollapseButton.addEventListener("click", () => setCollapsed(!broadcastContent.hidden));
+    }
+
     // --- Map ------------------------------------------------------------
     const mapElement = document.querySelector("#map");
     const statusElement = document.querySelector("#map-status");
@@ -43,6 +56,7 @@
 
     const positionsUrl = mapElement.dataset.positionsUrl;
     const sendUrl = mapElement.dataset.sendUrl;
+    const broadcastSender = mapElement.dataset.broadcastSender;
     const visibilityUrl = mapElement.dataset.visibilityUrl;
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     const csrfToken = csrfMeta ? csrfMeta.content : "";
@@ -373,6 +387,11 @@
     }
 
     function setBroadcastUi(active) {
+        if (broadcastCollapseLabel) {
+            broadcastCollapseLabel.textContent = active
+                ? "Трансляция: включена"
+                : "Трансляция: выключена";
+        }
         if (!broadcastButton) {
             return;
         }
@@ -408,7 +427,7 @@
     }
 
     async function sendPosition(geoPosition) {
-        if (!sendUrl || sendInProgress) {
+        if (!broadcastActive || !sendUrl || sendInProgress) {
             return;
         }
 
@@ -422,6 +441,7 @@
                     "Content-Type": "application/json",
                     Accept: "application/json",
                     "X-CSRFToken": csrfToken,
+                    ...(broadcastSender ? { "X-ULTrack-Sender": broadcastSender } : {}),
                 },
                 body: JSON.stringify({ lat: latitude, lon: longitude, accuracy }),
                 cache: "no-store",
@@ -432,11 +452,23 @@
                 return;
             }
 
+            if (response.status === 403 || response.status === 409) {
+                stopBroadcast({ keepStatus: true });
+                setBroadcastStatus(
+                    "Сессия изменилась. Обновите страницу перед новой трансляцией.",
+                    "error",
+                );
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error(`Сервер ответил HTTP ${response.status}`);
             }
 
             const saved = await response.json();
+            if (!broadcastActive) {
+                return;
+            }
             showOwnPosition(saved);
             const routeText = saved.route_number
                 ? `Маршрут № ${saved.route_number}: `

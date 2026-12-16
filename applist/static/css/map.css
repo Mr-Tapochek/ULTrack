@@ -1819,11 +1819,59 @@ body.map-page {
     }
 }
 
+.broadcast-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.broadcast-collapse:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -3px;
+}
+
+.broadcast-collapse-icon {
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 160ms var(--ease);
+}
+
+.broadcast-collapse[aria-expanded="false"] .broadcast-collapse-icon {
+    transform: rotate(180deg);
+}
+
+.broadcast-content:not([hidden]) {
+    display: grid;
+    gap: inherit;
+    padding: 0 12px 12px;
+}
+
+.broadcast-panel {
+    padding: 0;
+    gap: 6px;
+}
+
+.account-data-link {
+    color: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 @media (max-width: 760px) {
     .broadcast-panel {
-        gap: 7px;
-        padding: 10px 12px;
-        max-height: 36dvh;
+        max-height: max(46px, 36dvh);
         overflow-y: auto;
     }
 

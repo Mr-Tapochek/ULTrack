@@ -52,6 +52,13 @@ class MapPageTests(TestCase):
         self.assertContains(response, 'data-send-url="/api/positions/send/"')
         self.assertNotContains(response, "data-api-url")
 
+    def test_home_page_has_collapsible_broadcast_panel(self):
+        response = self.client.get('/')
+
+        self.assertContains(response, 'id="broadcast-collapse"')
+        self.assertContains(response, 'id="broadcast-content"')
+        self.assertContains(response, 'aria-controls="broadcast-content"')
+
     def test_demo_endpoint_is_removed(self):
         self.assertEqual(self.client.get("/api/demo/vehicles/").status_code, 404)
 
@@ -161,6 +168,31 @@ class PositionReceiveTests(TestCase):
         response = self.client.get("/api/positions/send/")
 
         self.assertEqual(response.status_code, 405)
+
+    def test_stale_map_cannot_send_a_guest_position_after_logout(self):
+        user = make_passenger('stale-tab')
+        self.client.force_login(user)
+        self.assertContains(self.client.get('/'), f'data-broadcast-sender="{user.pk}"')
+        self.client.logout()
+
+        response = self.client.post(
+            "/api/positions/send/",
+            data=json.dumps({"lat": 54.31, "lon": 48.40}),
+            content_type="application/json",
+            headers={"X-ULTrack-Sender": str(user.pk)},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(VehiclePosition.objects.count(), 0)
+
+    def test_nonfinite_or_out_of_range_numbers_are_rejected(self):
+        for payload in (
+            {"lat": 54.31, "lon": 48.40, "accuracy": float('inf')},
+            {"lat": 54.31, "lon": 48.40, "accuracy": 10**400},
+            {"lat": 10**400, "lon": 48.40},
+        ):
+            with self.subTest(payload=payload):
+                self.assertEqual(post_json(self.client, '/api/positions/send/', payload).status_code, 400)
+        self.assertFalse(VehiclePosition.objects.exists())
 
 
 class PositionListTests(TestCase):

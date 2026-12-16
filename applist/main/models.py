@@ -28,7 +28,7 @@ class VehiclePosition(models.Model):
     lat = models.FloatField('Широта')
     lon = models.FloatField('Долгота')
     accuracy = models.FloatField('Точность, м', null=True, blank=True)
-    updated_at = models.DateTimeField('Время обновления', auto_now=True)
+    updated_at = models.DateTimeField('Время обновления', auto_now=True, db_index=True)
 
     class Meta:
         verbose_name = 'Точка передатчика'

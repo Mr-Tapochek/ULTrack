@@ -4,6 +4,24 @@ from django.contrib.auth.models import User
 from .models import Profile
 
 
+class WithdrawConsentForm(forms.Form):
+    password = forms.CharField(
+        label='Текущий пароль',
+        strip=False,
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data['password']
+        if not self.user.check_password(password):
+            raise forms.ValidationError('Неверный пароль. Данные не удалены.')
+        return password
+
+
 class UserRegisterForm(UserCreationForm):
     role = forms.ChoiceField(
         choices=Profile._meta.get_field('role').choices,

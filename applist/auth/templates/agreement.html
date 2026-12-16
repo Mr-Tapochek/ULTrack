@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Соглашение и данные — УЛТРЕК</title>
+</head>
+<body class="account-document-page">
+    <main class="container account-document">
+        <a href="{% url 'map' %}">На карту</a>
+        <h1>Пользовательское соглашение</h1>
+        {% for message in messages %}
+            <p class="account-notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% include 'terms_text.html' %}
+        <h2>Обработка персональных данных</h2>
+        {% include 'consent_text.html' %}
+
+        <h2>Отзыв согласия</h2>
+        {% if user.is_authenticated %}
+            <p><a href="{% url 'withdraw_consent' %}">Отозвать согласие и удалить аккаунт</a></p>
+        {% else %}
+            <p><a href="{% url 'login' %}?next={% url 'agreement' %}">Войдите</a>, чтобы отозвать согласие для своего аккаунта.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

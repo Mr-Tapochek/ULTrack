@@ -92,6 +92,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'app.wsgi.application'
 
+ULTRACK_DATA_OPERATOR = os.environ.get('ULTRACK_DATA_OPERATOR', '')
+ULTRACK_DATA_CONTACT = os.environ.get('ULTRACK_DATA_CONTACT', '')
+
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
