@@ -23,18 +23,7 @@
         });
     }
 
-    const broadcastCollapseButton = document.querySelector("#broadcast-collapse");
     const broadcastCollapseLabel = document.querySelector("#broadcast-collapse-label");
-    const broadcastContent = document.querySelector("#broadcast-content");
-
-    if (broadcastCollapseButton && broadcastContent) {
-        const setCollapsed = (collapsed) => {
-            broadcastContent.hidden = collapsed;
-            broadcastCollapseButton.setAttribute("aria-expanded", String(!collapsed));
-        };
-        setCollapsed(window.matchMedia("(max-width: 760px)").matches);
-        broadcastCollapseButton.addEventListener("click", () => setCollapsed(!broadcastContent.hidden));
-    }
 
     // --- Map ------------------------------------------------------------
     const mapElement = document.querySelector("#map");

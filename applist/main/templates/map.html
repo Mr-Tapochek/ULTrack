@@ -20,7 +20,7 @@
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
         crossorigin=""
     >
-    <link rel="stylesheet" href="{% static 'css/map.css' %}">
+    <link rel="stylesheet" href="{% static 'css/map.css' %}?v=2">
 </head>
 <body class="map-page">
     <!-- Экран заставки (интро) -->
@@ -41,16 +41,21 @@
             </div>
             <div class="header-actions">
                 {% if user.is_authenticated %}
-                    <div class="account-summary">
-                        <p class="greeting"><strong>{{ user.username }}</strong></p>
-                        <span class="role-badge">
-                            {% if user.profile.role == 'driver' %}
-                                Водитель{% if user.profile.route_number %} <span class="role-route">№ {{ user.profile.route_number }}</span>{% endif %}
-                            {% else %}Пассажир{% endif %}
-                        </span>
-                    </div>
-                    <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm logout-link">Выйти</a>
-                    <a href="{% url 'agreement' %}" class="account-data-link">Данные</a>
+                    <details class="account-dropdown">
+                        <summary>Аккаунт <span class="account-dropdown-icon" aria-hidden="true">⌄</span></summary>
+                        <div class="account-dropdown-menu">
+                            <p class="account-dropdown-user">{{ user.username }}</p>
+                            <p class="account-dropdown-role">
+                                {% if user.profile.role == 'driver' %}
+                                    Водитель{% if user.profile.route_number %} · № {{ user.profile.route_number }}{% endif %}
+                                {% else %}
+                                    Пассажир
+                                {% endif %}
+                            </p>
+                            <a href="{% url 'agreement' %}">Данные</a>
+                            <a href="{% url 'logout' %}">Выйти</a>
+                        </div>
+                    </details>
                 {% else %}
                     <p class="muted">Вы не вошли</p>
                     <a href="{% url 'login' %}" class="btn btn-ghost btn-sm login-link">Войти</a>
@@ -85,10 +90,12 @@
 
         <section class="map-layout" aria-label="Карта и список точек">
             <aside class="side-panel">
-                <section class="broadcast-panel" aria-label="Трансляция моей геопозиции">
-                    <button id="broadcast-collapse" class="broadcast-collapse" type="button" aria-expanded="true" aria-controls="broadcast-content">
-                        <span id="broadcast-collapse-label">Трансляция: выключена</span><span class="broadcast-collapse-icon" aria-hidden="true">⌄</span>
-                    </button>
+                <details class="broadcast-panel" aria-label="Трансляция моей геопозиции">
+                    <summary id="broadcast-collapse" class="broadcast-collapse">
+                        <span id="broadcast-collapse-label">Трансляция: выключена</span>
+                        <span class="broadcast-action broadcast-action--expand">Развернуть</span>
+                        <span class="broadcast-action broadcast-action--collapse">Свернуть</span>
+                    </summary>
                     <div id="broadcast-content" class="broadcast-content">
                         <p id="broadcast-status" class="broadcast-status" role="status" aria-live="polite">
                             Трансляция выключена. Включите её, чтобы ваша точка появилась на карте.
@@ -115,7 +122,7 @@
                             </p>
                         {% endif %}
                     </div>
-                </section>
+                </details>
 
                 <section class="vehicles-panel" aria-label="Точки на карте">
                     <div class="panel-heading">
@@ -166,7 +173,6 @@
         </section>
 
         <footer class="page-footer">
-            <span>Точность зависит от GPS-устройства и настроек браузера.</span>
             <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">
                 Сообщить об ошибке карты
             </a>
@@ -301,6 +307,6 @@
             }, 1200); 
         });
     </script>
-    <script src="{% static 'js/map.js' %}" defer></script>
+    <script src="{% static 'js/map.js' %}?v=2" defer></script>
 </body>
 </html>

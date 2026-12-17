@@ -1823,17 +1823,42 @@ body.map-page {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
+    min-height: 52px;
+    padding: 0 14px;
     border: 0;
     background: transparent;
     color: inherit;
     cursor: pointer;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     text-align: left;
+    list-style: none;
+}
+
+.broadcast-collapse::-webkit-details-marker {
+    display: none;
+}
+
+.broadcast-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+}
+
+.broadcast-action::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(2px) rotate(225deg);
 }
 
 .broadcast-collapse:focus-visible {
@@ -1841,20 +1866,23 @@ body.map-page {
     outline-offset: -3px;
 }
 
-.broadcast-collapse-icon {
-    font-size: 20px;
-    line-height: 1;
-    transition: transform 160ms var(--ease);
+.broadcast-action--collapse::after {
+    transform: translateY(-2px) rotate(45deg);
 }
 
-.broadcast-collapse[aria-expanded="false"] .broadcast-collapse-icon {
-    transform: rotate(180deg);
+.broadcast-panel:not([open]) .broadcast-action--collapse,
+.broadcast-panel[open] .broadcast-action--expand,
+.broadcast-panel:not([open]) .broadcast-content,
+.account-dropdown:not([open]) .account-dropdown-menu {
+    display: none;
 }
 
-.broadcast-content:not([hidden]) {
+.broadcast-content {
     display: grid;
-    gap: inherit;
-    padding: 0 12px 12px;
+    gap: 6px;
+    max-height: max(100px, calc(40dvh - 52px));
+    overflow-y: auto;
+    padding: 6px 14px 14px;
 }
 
 .broadcast-panel {
@@ -1862,20 +1890,120 @@ body.map-page {
     gap: 6px;
 }
 
-.account-data-link {
-    color: inherit;
+.account-dropdown {
+    position: relative;
+}
+
+.account-dropdown summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    list-style: none;
+    white-space: nowrap;
+}
+
+.account-dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.account-dropdown summary:hover,
+.account-dropdown[open] summary {
+    background: var(--raised);
+}
+
+.account-dropdown-icon {
+    font-size: 17px;
+    line-height: 1;
+    transition: transform 160ms var(--ease);
+}
+
+.account-dropdown[open] .account-dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.account-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    width: 190px;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 12px 30px rgb(23 21 15 / 18%);
+}
+
+.account-dropdown-menu a {
+    display: block;
+    padding: 9px 8px;
+    border-radius: 6px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.account-dropdown-menu a:hover {
+    background: var(--raised);
+}
+
+.account-dropdown-user,
+.account-dropdown-role {
+    margin: 0;
+    padding: 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.account-dropdown-user {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.account-dropdown-role {
+    margin-bottom: 6px;
+    color: var(--ink-3);
     font-size: 12px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 @media (max-width: 760px) {
-    .broadcast-panel {
-        max-height: max(46px, 36dvh);
-        overflow-y: auto;
+    .appbar {
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .appbar .wordmark {
+        padding-inline: 8px !important;
+    }
+
+    .header-actions {
+        gap: 6px;
     }
 
     .broadcast-status {
         min-height: 0;
+    }
+
+    .page-footer {
+        display: block !important;
+        position: fixed !important;
+        top: 60px !important;
+        right: 16px !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: auto !important;
+        max-width: calc(100% - 32px) !important;
+        padding: 4px 8px !important;
+        transform: none !important;
+        font-size: 12px !important;
+        text-align: right !important;
     }
 }

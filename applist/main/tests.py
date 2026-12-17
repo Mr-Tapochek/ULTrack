@@ -57,7 +57,22 @@ class MapPageTests(TestCase):
 
         self.assertContains(response, 'id="broadcast-collapse"')
         self.assertContains(response, 'id="broadcast-content"')
-        self.assertContains(response, 'aria-controls="broadcast-content"')
+        self.assertContains(response, '<details class="broadcast-panel"')
+        self.assertContains(response, '<summary id="broadcast-collapse"')
+        self.assertContains(response, 'Развернуть')
+        self.assertContains(response, 'Свернуть')
+
+    def test_home_page_has_account_dropdown_and_short_footer(self):
+        user = make_passenger("mobile-user")
+        self.client.force_login(user)
+        response = self.client.get("/")
+
+        self.assertContains(response, 'class="account-dropdown"')
+        self.assertContains(response, "Пассажир")
+        self.assertContains(response, '<a href="/auth/agreement/">Данные</a>', html=True)
+        self.assertContains(response, '<a href="/auth/logout/">Выйти</a>', html=True)
+        self.assertContains(response, "Сообщить об ошибке карты")
+        self.assertNotContains(response, "Точность зависит от GPS")
 
     def test_demo_endpoint_is_removed(self):
         self.assertEqual(self.client.get("/api/demo/vehicles/").status_code, 404)
