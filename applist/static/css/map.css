@@ -642,7 +642,7 @@ a:hover {
     white-space: nowrap;
 }
 
-/* Shared passenger: an orange dot, much smaller than the driver plate. */
+/* Passenger: a gray dot, much smaller than the driver plate. */
 .shared-marker-icon {
     border: 0;
     background: transparent;
@@ -654,7 +654,7 @@ a:hover {
     height: 14px;
     border: 2px solid var(--surface);
     border-radius: 50%;
-    background: #e8670c;
+    background: #6b7280;
     box-shadow: 0 1px 3px rgb(23 21 15 / 35%);
 }
 
@@ -1650,15 +1650,6 @@ body.map-page {
     content: "" !important; 
 }
 
-/* Добавляем вторую строку "Водителей в пути: 0" */
-.panel-heading::after {
-    content: "Водителей в пути: 0";
-    font-size: 12px;
-    color: #aaa;
-    display: block;
-    margin-top: 2px;
-}
-
 /* 4. Кнопка "Обновить точки" меняет цвет от темы */
 @media (prefers-color-scheme: light) {
     .refresh-button {
@@ -1748,13 +1739,10 @@ body.map-page {
     margin-left: 4px !important;
 }
 
-/* Вторая строка "Водителей в пути: 0" */
-.panel-heading::after {
-    content: "Водителей в пути: 0" !important;
-    display: block !important;
-    font-size: 12px !important;
-    color: #aaa !important;
-    margin-top: 4px !important;
+.driver-count {
+    font-size: 12px;
+    color: #aaa;
+    margin: 4px 0 0;
 }
 
 /* 4. Кнопка "Обновить точки" - меняем цвета местами */
@@ -1814,8 +1802,8 @@ body.map-page {
         color: #17150f !important; /* Темный текст для заголовка и цифры */
     }
     
-    .panel-heading::after {
-        color: #666666 !important; /* Серый текст для "Водителей в пути" */
+    .driver-count {
+        color: #666666;
     }
 }
 

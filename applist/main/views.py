@@ -53,7 +53,7 @@ def _position_label(position):
         if profile and profile.role == "driver":
             route = f" · № {profile.route_number}" if profile.route_number else ""
             return f"Водитель {position.user.username}{route}"
-        return f"Пассажир {position.user.username}"
+        return "Пассажир"
     return f"Гость {position.session_key[:4]}"
 
 

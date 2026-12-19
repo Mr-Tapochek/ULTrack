@@ -30,6 +30,7 @@
     const statusElement = document.querySelector("#map-status");
     const listElement = document.querySelector("#vehicle-list");
     const countElement = document.querySelector("#vehicle-count");
+    const driverCountElement = document.querySelector("#driver-count");
     const refreshButton = document.querySelector("#refresh-button");
 
     if (!mapElement || !statusElement || !listElement || !countElement || !refreshButton) {
@@ -204,8 +205,8 @@
         });
     }
 
-    function createSharedPassengerIcon() {
-        // Пассажир с включённым показом — маленькая оранжевая точка без подписи.
+    function createPassengerIcon() {
+        // Любая видимая точка пассажира — без подписи.
         const dot = document.createElement("span");
         dot.className = "shared-marker-dot";
         dot.setAttribute("aria-hidden", "true");
@@ -280,13 +281,10 @@
             const id = `live-${position.id}`;
             visibleIds.add(id);
             const latlng = [Number(position.lat), Number(position.lon)];
-            // Метку с номером маршрута получают только водители. Пассажир,
-            // разрешивший показ всем, рисуется маленькой оранжевой точкой,
-            // остальные передатчики — подписью с именем.
-            const icon = position.is_driver && position.route_number
-                ? createRouteIcon(position.route_number)
-                : position.is_shared
-                    ? createSharedPassengerIcon()
+            const icon = !position.is_driver
+                ? createPassengerIcon()
+                : position.route_number
+                    ? createRouteIcon(position.route_number)
                     : createLiveIcon(position.label);
             let marker = liveMarkersById.get(id);
 
@@ -302,7 +300,11 @@
                 marker.setIcon(icon);
             }
 
-            marker.bindPopup(createLivePopup(position));
+            if (position.is_driver) {
+                marker.bindPopup(createLivePopup(position));
+            } else {
+                marker.unbindPopup();
+            }
         }
 
         for (const [id, marker] of liveMarkersById) {
@@ -341,6 +343,9 @@
             renderLiveMarkers(latestPositions);
             renderList();
             const driverCount = latestPositions.filter((position) => position.is_driver).length;
+            if (driverCountElement) {
+                driverCountElement.textContent = String(driverCount);
+            }
             setStatus(
                 `Активных точек: ${latestPositions.length}, из них водителей: ${driverCount}.`,
                 "success",

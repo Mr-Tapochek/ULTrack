@@ -35,6 +35,7 @@ class MapPageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="map"')
+        self.assertContains(response, 'id="driver-count"')
         self.assertContains(response, 'id="support-button"')
         self.assertContains(response, 'id="support-dialog"')
         self.assertContains(response, "УЛТРЕК")
@@ -283,7 +284,7 @@ class PositionListTests(TestCase):
 
         payload = self.client.get("/api/positions/").json()
 
-        self.assertEqual(payload["positions"][0]["label"], "Пассажир passenger1")
+        self.assertEqual(payload["positions"][0]["label"], "Пассажир")
         self.assertTrue(payload["positions"][0]["is_own"])
         self.assertFalse(payload["positions"][0]["is_driver"])
         self.assertEqual(payload["positions"][0]["route_number"], "")
@@ -315,7 +316,8 @@ class PositionListTests(TestCase):
         ids = [item["id"] for item in payload["positions"]]
         self.assertEqual(ids, [passenger_point.id, driver_point.id])
         passenger_item = next(item for item in payload["positions"] if item["id"] == passenger_point.id)
-        self.assertEqual(passenger_item["label"], "Пассажир passenger1")
+        self.assertEqual(passenger_item["label"], "Пассажир")
+        self.assertNotIn(passenger.username, json.dumps(passenger_item))
         self.assertFalse(passenger_item["is_driver"])
         self.assertEqual(passenger_item["route_number"], "")
         driver_item = next(item for item in payload["positions"] if item["id"] == driver_point.id)
@@ -428,7 +430,8 @@ class SharedPassengerVisibilityTests(TestCase):
         self.assertTrue(item["is_shared"])
         self.assertFalse(item["is_driver"])
         self.assertEqual(item["route_number"], "")
-        self.assertEqual(item["label"], "Пассажир passenger_shared")
+        self.assertEqual(item["label"], "Пассажир")
+        self.assertNotIn(user.username, json.dumps(item))
 
     def test_shared_passenger_visible_to_driver_and_passenger(self):
         shared = self.make_shared_passenger()
